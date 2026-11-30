@@ -2,8 +2,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../../core/formatters.dart';
-import '../../models/models.dart';
+import '../../../core/formatters.dart';
+import '../../../models/models.dart';
 
 const shiftLabels = ['Sáng', 'Chiều', 'Tối'];
 

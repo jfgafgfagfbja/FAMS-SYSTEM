@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/roles.dart';
-import '../../models/models.dart';
-import '../../widgets/common.dart';
-import '../../widgets/form_dialog.dart';
-import '../../widgets/paged_list.dart';
-import '../../widgets/pickers.dart';
-import 'students_page.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../m01_auth/controllers/auth_controller.dart';
+import '../../../core/roles.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common.dart';
+import '../../../widgets/form_dialog.dart';
+import '../../../widgets/paged_list.dart';
+import '../../../widgets/pickers.dart';
+import '../../../features/admin/students_page.dart';
+import '../../../api/api.dart';
 
 class LecturersPage extends StatefulWidget {
   const LecturersPage({super.key});

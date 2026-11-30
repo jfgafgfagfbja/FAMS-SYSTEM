@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fams_app/features/schedule/schedule_pdf.dart';
+import 'package:fams_app/modules/m03_training/views/schedule_pdf.dart';
 import 'package:fams_app/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
