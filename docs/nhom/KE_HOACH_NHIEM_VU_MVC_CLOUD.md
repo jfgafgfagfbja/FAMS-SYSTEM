@@ -91,13 +91,16 @@ sang TV2**. TV1, TV3, TV4 giữ nguyên. Chênh lệch giữa TV2–TV5 giảm t
 
 ### 3.2 Bảng phân công
 
-| TV | Tài khoản GitHub | Phụ trách | Code phải chuyển | API | Tệp test server | Trạng thái 26/11 |
-|---|---|---|---|---|---|---|
-| **TV1** (trưởng nhóm) | [@jfgafgfagfbja](https://github.com/jfgafgfagfbja) | MOD-01 Xác thực, MOD-10 Giao diện chung, phần dùng chung, **Nhiệm vụ 2 (cloud)**, review và gộp PR | đã chuyển (≈ 520 dòng + phần dùng chung ≈ 1 300 dòng) | 10 | 4 | ✅ phần code và cloud xong; còn các việc ở 3.3 |
-| **TV2** | [@nguyenthai9351-code](https://github.com/nguyenthai9351-code) | MOD-02 Danh mục, MOD-07 Thông báo, MOD-09 Nhật ký | ≈ 3 030 dòng | 22 | 3 | đã vào repo, chưa có PR |
-| **TV3** | [@YNCoder205](https://github.com/YNCoder205) | MOD-04 Người học, MOD-05 Khuôn mặt | ≈ 2 840 dòng | 29 | 3 | đã vào repo, chưa có PR |
-| **TV4** | [@vuong557](https://github.com/vuong557) | MOD-06 Điểm danh, đơn xin phép | ≈ 2 930 dòng (nhiều quy tắc nghiệp vụ nhất) | 17 | 7 | **chưa chấp nhận lời mời vào repo** |
-| **TV5** | [@dphu05](https://github.com/dphu05) | MOD-03 Đào tạo, MOD-08 Báo cáo | ≈ 3 180 dòng | 24 | 6 | đã vào repo, chưa có PR |
+Mỗi người có 1 issue trên GitHub (giao đúng tài khoản, gửi ngày 30/11/2026), chứa danh sách việc dạng ô đánh dấu.
+Ai làm xong việc nào thì đánh dấu việc đó; PR ghi `Part of #<số issue>`.
+
+| TV | Tài khoản GitHub | Phụ trách | Code phải chuyển | API | Tệp test server | Issue | Trạng thái 30/11 |
+|---|---|---|---|---|---|---|---|
+| **TV1** (trưởng nhóm) | [@jfgafgfagfbja](https://github.com/jfgafgfagfbja) | MOD-01 Xác thực, MOD-10 Giao diện chung, phần dùng chung, **Nhiệm vụ 2 (cloud)**, review và gộp PR | đã chuyển (≈ 520 dòng + phần dùng chung ≈ 1 300 dòng) | 10 | 4 | [#1](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/1) | ✅ phần code và cloud xong; còn các việc ở 3.3 |
+| **TV2** | [@nguyenthai9351-code](https://github.com/nguyenthai9351-code) | MOD-02 Danh mục, MOD-07 Thông báo, MOD-09 Nhật ký | ≈ 3 030 dòng | 22 | 3 | [#2](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/2) | đã vào repo, chưa có PR |
+| **TV3** | [@YNCoder205](https://github.com/YNCoder205) | MOD-04 Người học, MOD-05 Khuôn mặt | ≈ 2 840 dòng | 29 | 3 | [#3](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/3) | đã vào repo, chưa có PR |
+| **TV4** | [@vuong557](https://github.com/vuong557) | MOD-06 Điểm danh, đơn xin phép | ≈ 2 930 dòng (nhiều quy tắc nghiệp vụ nhất) | 17 | 7 | [#4](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/4) | đã vào repo, chưa có PR |
+| **TV5** | [@dphu05](https://github.com/dphu05) | MOD-03 Đào tạo, MOD-08 Báo cáo | ≈ 3 180 dòng | 24 | 6 | [#5](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/5) | đã vào repo, chưa có PR |
 
 ### 3.3 Việc cụ thể của từng người
 
@@ -172,7 +175,7 @@ tính từ `server/app/`, client tính từ `client/lib/`, test tính từ `serv
 
 **Việc thêm của TV4:**
 
-- **(a) Việc đầu tiên: chấp nhận lời mời vào repo** tại https://github.com/jfgafgfagfbja/FAMS-SYSTEM/invitations. Lời mời hết hạn khoảng ngày 02/12/2026.
+- **(a) Chấp nhận lời mời vào repo** – ✅ đã xong (kiểm tra ngày 30/11/2026).
 - **(b) README mô-đun.** Ghi luật mở / đóng phiên, đi muộn, bán kính GPS, đơn xin phép.
 - **(c) Kiểm thử trên cloud.**
   - Mở phiên, quét camera, duyệt đơn.
@@ -313,8 +316,9 @@ Students nếu cả nhóm có email sinh viên.
 | 25/11/2026 | `render.yaml`, `deploy/render/Dockerfile`, `.dockerignore`, `SEED_ON_START` trong `entrypoint.sh` | TV1 | ✅ |
 | 25/11/2026 | Đăng ký Render (kết nối GitHub, Blueprint `fams-system`), deploy: **https://fams-system-ug8s.onrender.com** – tự deploy lại mỗi lần push `main` | TV1 | ✅ |
 | 25/11/2026 | Sửa lỗi build trên Render: `TAR_OPTIONS=--no-same-owner` (tar không đổi được chủ sở hữu tệp trong user namespace) | TV1 | ✅ |
-| 25/11/2026 | Mời collaborator quyền Write: TV2 @nguyenthai9351-code, TV3 @YNCoder205, TV4 @vuong557, TV5 @dphu05 | TV1 | ✅ 26/11: 4/5 đã vào repo; @vuong557 chưa chấp nhận |
+| 25/11/2026 | Mời collaborator quyền Write: TV2 @nguyenthai9351-code, TV3 @YNCoder205, TV4 @vuong557, TV5 @dphu05 | TV1 | ✅ 30/11: đủ 5/5 đã vào repo |
 | 26/11/2026 | Chia lại theo khối lượng code đo thực tế: MOD-03 sang TV5; MOD-07, MOD-09 sang TV2 (mục 3); cập nhật `CODEOWNERS`, `client/lib/modules/README.md` | TV1 | ✅ |
+| 30/11/2026 | Gửi thông báo phân công: mỗi người 1 issue giao đúng tài khoản ([#1](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/1)–[#5](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/5)), có danh sách việc và hạn | TV1 | ✅ |
 | — | MOD-02, MOD-07, MOD-09 | TV2 | chưa |
 | — | MOD-04, MOD-05 | TV3 | chưa |
 | — | MOD-06 | TV4 | chưa |
