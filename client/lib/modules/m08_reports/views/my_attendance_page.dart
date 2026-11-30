@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../models/models.dart';
-import '../../widgets/attendance_views.dart';
-import '../../widgets/common.dart';
-import '../../widgets/pickers.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../m01_auth/controllers/auth_controller.dart';
+import '../../../models/models.dart';
+import '../../../widgets/attendance_views.dart';
+import '../../../widgets/common.dart';
+import '../../../widgets/pickers.dart';
+import '../../../api/api.dart';
 
 class MyAttendancePage extends StatefulWidget {
   const MyAttendancePage({super.key});

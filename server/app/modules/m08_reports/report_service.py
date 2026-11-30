@@ -16,10 +16,11 @@ from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
 from app.db.models import FACULTY_ROLES, ROLE_STUDENT
-from app.repositories import (class_repository, lecturer_repository, report_repository,
-                              session_repository, student_repository, unit_repository)
+from app.modules.m08_reports import report_repository
+from app.repositories import (class_repository, lecturer_repository, session_repository,
+                              student_repository, unit_repository)
 from app.services import audit
-from app.services.attendance_stats import STATUSES, compute_class_attendance_stats
+from app.modules.m08_reports.attendance_stats import STATUSES, compute_class_attendance_stats
 
 STATUS_LETTER = {"present": "P", "late": "L", "absent": "A", "excused": "E", "manual": "M"}
 RED_FILL = PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid")

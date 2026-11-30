@@ -3,7 +3,7 @@ library;
 
 import 'dart:typed_data';
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 class ReportsApi {
   const ReportsApi(this._c);
@@ -13,6 +13,7 @@ class ReportsApi {
   Future<dynamic> warnings({Map<String, dynamic>? query}) => _c.get('/reports/attendance/warnings', query: query);
   Future<Uint8List> exportExcel({Map<String, dynamic>? query}) => _c.getBytes('/reports/attendance/export', query: query);
   Future<dynamic> overview({Map<String, dynamic>? query}) => _c.get('/reports/overview', query: query);
+  /// Tong hop theo lop; chi tiet tung buoi nam o StudentsApi.myAttendance.
   Future<dynamic> myAttendance() => _c.get('/reports/my-attendance');
 }
 

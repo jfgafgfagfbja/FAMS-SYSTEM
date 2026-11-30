@@ -13,6 +13,7 @@ class StudentsApi {
   Future<dynamic> update(Object id, {Object? data}) => _c.patch('/students/$id', data: data);
   Future<dynamic> delete(Object id) => _c.delete('/students/$id');
   Future<dynamic> attendance(Object id, {Map<String, dynamic>? query}) => _c.get('/students/$id/attendance', query: query);
+  /// Chi tiet theo hoc ky, gom tung buoi diem danh cua sinh vien dang nhap.
   Future<dynamic> myAttendance({Map<String, dynamic>? query}) => _c.get('/students/me/attendance', query: query);
   Future<dynamic> consentPolicy() => _c.get('/students/consent-policy');
   Future<dynamic> giveConsent(Object id, {Object? data}) => _c.post('/students/$id/consent', data: data);
