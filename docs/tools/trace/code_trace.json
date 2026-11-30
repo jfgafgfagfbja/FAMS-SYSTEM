@@ -2,28 +2,28 @@
  "github": "https://github.com/jfgafgfagfbja/FAMS-SYSTEM/blob/main/",
  "api_prefix": "/api/v1",
  "models": {
+  "Enrollment": "enrollments",
+  "ParentStudent": "parent_students",
+  "Student": "students",
   "Parent": "parents",
   "AuditLog": "audit_logs",
   "AttendanceSession": "attendance_sessions",
-  "AttendanceRecord": "attendance_records",
   "Staff": "staff",
+  "AttendanceRecord": "attendance_records",
+  "FaceEmbedding": "face_embeddings",
   "User": "users",
-  "LeaveRequest": "leave_requests",
   "Unit": "units",
+  "LeaveRequest": "leave_requests",
   "Room": "rooms",
   "Notification": "notifications",
   "AttendanceAudit": "attendance_audits",
-  "Student": "students",
+  "RevokedToken": "revoked_tokens",
   "Schedule": "schedules",
   "Location": "locations",
-  "RevokedToken": "revoked_tokens",
   "PasswordReset": "password_resets",
-  "Lecturer": "lecturers",
-  "Class": "classes",
-  "Enrollment": "enrollments",
   "RefreshToken": "refresh_tokens",
-  "FaceEmbedding": "face_embeddings",
-  "ParentStudent": "parent_students"
+  "Lecturer": "lecturers",
+  "Class": "classes"
  },
  "routes": {
   "GET /": {
@@ -22909,145 +22909,124 @@
     "file": "client/lib/api/attendance_api.dart",
     "line": 38
    },
-   "auth.me": {
-    "verb": "GET",
-    "path": "/auth/me",
-    "route": "GET /api/v1/auth/me",
-    "file": "client/lib/api/catalog_api.dart",
-    "line": 11
-   },
-   "auth.forgotPassword": {
-    "verb": "POST",
-    "path": "/auth/forgot-password",
-    "route": "POST /api/v1/auth/forgot-password",
-    "file": "client/lib/api/catalog_api.dart",
-    "line": 12
-   },
-   "auth.resetPassword": {
-    "verb": "POST",
-    "path": "/auth/reset-password",
-    "route": "POST /api/v1/auth/reset-password",
-    "file": "client/lib/api/catalog_api.dart",
-    "line": 13
-   },
    "units.list": {
     "verb": "GET",
     "path": "/units",
     "route": "GET /api/v1/units",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 20
+    "line": 11
    },
    "units.create": {
     "verb": "POST",
     "path": "/units",
     "route": "POST /api/v1/units",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 21
+    "line": 12
    },
    "units.update": {
     "verb": "PATCH",
     "path": "/units/$id",
     "route": "PATCH /api/v1/units/{unit_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 22
+    "line": 13
    },
    "units.delete": {
     "verb": "DELETE",
     "path": "/units/$id",
     "route": "DELETE /api/v1/units/{unit_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 23
+    "line": 14
    },
    "staff.page": {
     "verb": "GET",
     "path": "/staff",
     "route": "GET /api/v1/staff",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 30
+    "line": 21
    },
    "staff.create": {
     "verb": "POST",
     "path": "/staff",
     "route": "POST /api/v1/staff",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 31
+    "line": 22
    },
    "staff.update": {
     "verb": "PATCH",
     "path": "/staff/$id",
     "route": "PATCH /api/v1/staff/{staff_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 32
+    "line": 23
    },
    "staff.delete": {
     "verb": "DELETE",
     "path": "/staff/$id",
     "route": "DELETE /api/v1/staff/{staff_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 33
+    "line": 24
    },
    "locations.list": {
     "verb": "GET",
     "path": "/locations",
     "route": "GET /api/v1/locations",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 40
+    "line": 31
    },
    "locations.create": {
     "verb": "POST",
     "path": "/locations",
     "route": "POST /api/v1/locations",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 41
+    "line": 32
    },
    "locations.update": {
     "verb": "PATCH",
     "path": "/locations/$id",
     "route": "PATCH /api/v1/locations/{location_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 42
+    "line": 33
    },
    "locations.delete": {
     "verb": "DELETE",
     "path": "/locations/$id",
     "route": "DELETE /api/v1/locations/{location_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 43
+    "line": 34
    },
    "rooms.list": {
     "verb": "GET",
     "path": "/rooms",
     "route": "GET /api/v1/rooms",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 50
+    "line": 41
    },
    "rooms.buildings": {
     "verb": "GET",
     "path": "/rooms/buildings",
     "route": "GET /api/v1/rooms/buildings",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 51
+    "line": 42
    },
    "rooms.create": {
     "verb": "POST",
     "path": "/rooms",
     "route": "POST /api/v1/rooms",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 52
+    "line": 43
    },
    "rooms.update": {
     "verb": "PATCH",
     "path": "/rooms/$id",
     "route": "PATCH /api/v1/rooms/{room_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 53
+    "line": 44
    },
    "rooms.delete": {
     "verb": "DELETE",
     "path": "/rooms/$id",
     "route": "DELETE /api/v1/rooms/{room_id}",
     "file": "client/lib/api/catalog_api.dart",
-    "line": 54
+    "line": 45
    },
    "students.page": {
     "verb": "GET",
@@ -23447,6 +23426,27 @@
     "route": "GET /api/v1/schedules/week",
     "file": "client/lib/api/training_api.dart",
     "line": 40
+   },
+   "auth.me": {
+    "verb": "GET",
+    "path": "/auth/me",
+    "route": "GET /api/v1/auth/me",
+    "file": "client/lib/modules/m01_auth/controllers/auth_api.dart",
+    "line": 11
+   },
+   "auth.forgotPassword": {
+    "verb": "POST",
+    "path": "/auth/forgot-password",
+    "route": "POST /api/v1/auth/forgot-password",
+    "file": "client/lib/modules/m01_auth/controllers/auth_api.dart",
+    "line": 12
+   },
+   "auth.resetPassword": {
+    "verb": "POST",
+    "path": "/auth/reset-password",
+    "route": "POST /api/v1/auth/reset-password",
+    "file": "client/lib/modules/m01_auth/controllers/auth_api.dart",
+    "line": 13
    },
    "ApiClient._onError": {
     "verb": "POST",

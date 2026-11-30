@@ -116,12 +116,15 @@ chuyển bộ đếm (đăng nhập sai, giới hạn tần suất, khung hình 
 ```
 client/lib/
 ├── api/            MỚI — api.dart (extension FamsApi trên ApiClient) + 5 tệp theo phân hệ:
-│                   catalog_api (auth, units, staff, locations, rooms), training_api (lecturers, classes,
+│                   catalog_api (units, staff, locations, rooms), training_api (lecturers, classes,
 │                   schedules), people_api (students, parents, faces), attendance_api (sessions),
-│                   report_api (reports, notifications, auditLogs)
-├── core/           api_client (truyền tải), config (địa chỉ máy chủ + /api/v1), auth_controller,
+│                   report_api (reports, notifications, auditLogs); lớp API đã chuyển vào mô-đun
+│                   (vd AuthApi → modules/m01_auth/controllers/auth_api.dart) vẫn được export lại ở đây
+├── core/           api_client (truyền tải), config (địa chỉ máy chủ + /api/v1),
 │                   roles (Perms: chỉ ẩn/hiện), token_storage, theme, formatters
-├── features/       33 trang theo nhóm vai trò (giữ nguyên giao diện)
+├── modules/        MVC theo mô-đun: mXX_<tên>/{models,controllers,views} — m01_auth (auth_controller,
+│                   auth_api, 5 trang), m10_shell (home_page); MOD-02…09 do TV2–TV5 chuyển dần
+├── features/       các trang chưa chuyển sang modules/, theo nhóm vai trò (giữ nguyên giao diện)
 ├── models/         lớp dữ liệu + fromJson
 ├── widgets/        11 widget dùng chung
 └── router.dart     go_router, chặn route theo đăng nhập + quyền hiển thị

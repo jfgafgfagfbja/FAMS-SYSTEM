@@ -1,17 +1,8 @@
-/// PH1-PH2: xac thuc va danh muc he thong (don vi, can bo, dia diem, phong hoc).
+/// PH2: danh muc he thong (don vi, can bo, dia diem, phong hoc).
+/// (AuthApi cua MOD-01 da chuyen sang modules/m01_auth/controllers/auth_api.dart.)
 library;
 
 import '../core/api_client.dart';
-
-/// Dang nhap, dang xuat, doi mat khau (luu token) nam o ApiClient; o day la cac endpoint con lai.
-class AuthApi {
-  const AuthApi(this._c);
-  final ApiClient _c;
-
-  Future<dynamic> me() => _c.get('/auth/me');
-  Future<dynamic> forgotPassword({Object? data}) => _c.post('/auth/forgot-password', data: data);
-  Future<dynamic> resetPassword({Object? data}) => _c.post('/auth/reset-password', data: data);
-}
 
 class UnitsApi {
   const UnitsApi(this._c);

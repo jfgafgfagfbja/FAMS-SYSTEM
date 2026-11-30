@@ -384,7 +384,8 @@ def client_trace(route_by_norm: dict[tuple[str, str], str]) -> dict:
 
     methods: dict[str, dict] = {}
     for p, text in files.items():
-        if p.parent.name != "api":
+        # lib/api/*.dart, hoac lop API da chuyen vao modules/mXX_<ten>/controllers/ (MVC theo mo-dun)
+        if p.parent.name not in ("api", "controllers"):
             continue
         for cm in re.finditer(r"class (\w+Api) \{(.*?)\n\}", text, re.S):
             cls, body = cm.group(1), cm.group(2)

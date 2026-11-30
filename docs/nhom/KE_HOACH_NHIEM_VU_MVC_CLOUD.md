@@ -135,8 +135,8 @@ tính từ `server/app/`, client tính từ `client/lib/`, test tính từ `serv
 |---|---|
 | Khung `modules/`, MOD-01, MOD-10, `CODEOWNERS`, mẫu PR, mời 4 thành viên | ✅ 25/11 |
 | Nhiệm vụ 2: `render.yaml`, `deploy/render/Dockerfile`, tự nạp dữ liệu mẫu, đăng ký Render, link trong README | ✅ 25/11 |
-| Chuyển `AuthApi` từ `api/catalog_api.dart` sang `modules/m01_auth/controllers/` (để TV2 tách tệp này gọn) | chưa |
-| Bật bảo vệ nhánh `main` (bắt buộc qua PR, CI đạt) | chưa |
+| Chuyển `AuthApi` từ `api/catalog_api.dart` sang `modules/m01_auth/controllers/auth_api.dart` (vẫn export lại trong `api/api.dart`); công cụ truy vết tài liệu đọc cả lớp API trong `controllers/` của mô-đun | ✅ 30/11 |
+| Bật bảo vệ nhánh `main`: bắt buộc qua PR, 1 người duyệt, 3 job CI (`server`, `client`, `stack-smoke`) phải đạt | ✅ 30/11 |
 | Review và gộp PR của TV2–TV5; giữ các test dùng chung ở `tests/`: `test_authorization`, `test_infrastructure`, `test_migrations`, `test_flow_fixes`, `test_coverage_gaps`, `test_unit_roles` | khi có PR |
 | Trước buổi chấm: CSDL Render còn hạn (hết hạn khoảng 25/12/2026), đổi mật khẩu mẫu, ghi link và tài khoản demo vào báo cáo cuối kỳ | trước buổi chấm |
 
@@ -319,6 +319,7 @@ Students nếu cả nhóm có email sinh viên.
 | 25/11/2026 | Mời collaborator quyền Write: TV2 @nguyenthai9351-code, TV3 @YNCoder205, TV4 @vuong557, TV5 @dphu05 | TV1 | ✅ 30/11: đủ 5/5 đã vào repo |
 | 26/11/2026 | Chia lại theo khối lượng code đo thực tế: MOD-03 sang TV5; MOD-07, MOD-09 sang TV2 (mục 3); cập nhật `CODEOWNERS`, `client/lib/modules/README.md` | TV1 | ✅ |
 | 30/11/2026 | Gửi thông báo phân công: mỗi người 1 issue giao đúng tài khoản ([#1](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/1)–[#5](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/5)), có danh sách việc và hạn | TV1 | ✅ |
+| 30/11/2026 | `AuthApi` sang `modules/m01_auth/controllers/auth_api.dart`; `trace_code.py` đọc lớp API trong `controllers/`; sinh lại tài liệu (44/44 sơ đồ cân bằng, 0/1750 liên kết hỏng); bật bảo vệ nhánh `main` | TV1 | ✅ client 43/43 test, analyze sạch |
 | — | MOD-02, MOD-07, MOD-09 | TV2 | chưa |
 | — | MOD-04, MOD-05 | TV3 | chưa |
 | — | MOD-06 | TV4 | chưa |
