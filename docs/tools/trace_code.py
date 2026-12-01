@@ -39,7 +39,12 @@ from app.main import app  # noqa: E402
 API_PREFIX = "/api/v1"
 
 # Lop -> ten bang
-MODEL_TABLE = {m.class_.__name__: m.class_.__tablename__ for m in Base.registry.mappers}
+MODEL_TABLE = dict(sorted((m.class_.__name__, m.class_.__tablename__) for m in Base.registry.mappers))
+
+
+def _is_models_mod(mod: str) -> bool:
+    """Noi khai bao model: app.db.models (noi gom) hoac app.modules.mXX_<ten>.models."""
+    return mod == "app.db.models" or (mod.startswith("app.modules.") and mod.endswith(".models"))
 # Lop loi -> ma HTTP
 ERROR_STATUS = {name: obj.status_code for name, obj in vars(exc_mod).items()
                 if inspect.isclass(obj) and issubclass(obj, exc_mod.AppError)}
@@ -56,13 +61,25 @@ def _module_part(mod: str) -> str:
     return mod.rsplit(".", 1)[-1] if mod.startswith("app.modules.") else ""
 
 
-def layer_of(mod: str) -> str:
-    part = _module_part(mod)
-    if mod.startswith("app.api") or part.endswith("controller"):
+def _module_layer(part: str) -> str:
+    """Lop cua 1 tep trong app/modules/mXX_<ten>/: *controller, *repository, models/schemas (khong
+    theo vet), con lai la nghiep vu - service.py, *_service.py va tep phu tro nhu attendance_stats.py."""
+    if not part or part == "__init__" or part.endswith(("models", "schemas")):
+        return ""
+    if part.endswith("controller"):
         return "controller"
-    if mod.startswith("app.repositories") or part.endswith("repository"):
+    if part.endswith("repository"):
         return "repository"
-    if mod.startswith("app.services") or part.endswith("service"):
+    return "service"
+
+
+def layer_of(mod: str) -> str:
+    mlayer = _module_layer(_module_part(mod))
+    if mod.startswith("app.api") or mlayer == "controller":
+        return "controller"
+    if mod.startswith("app.repositories") or mlayer == "repository":
+        return "repository"
+    if mod.startswith("app.services") or mlayer == "service":
         return "service"
     if mod.startswith("app.jobs"):
         return "job"
@@ -184,24 +201,24 @@ def analyze(mod: str, func: str) -> dict:
             if isinstance(f, ast.Name):
                 target = resolve_name(f.id)
                 imp = imps.get(f.id)
-                if imp and imp[0] == "name" and imp[1] == "app.db.models" and imp[2] in MODEL_TABLE:
+                if imp and imp[0] == "name" and _is_models_mod(imp[1]) and imp[2] in MODEL_TABLE:
                     models_new.add(MODEL_TABLE[imp[2]])
             elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name):
                 imp = imps.get(f.value.id)
                 if imp and imp[0] == "module":
                     if (imp[1], f.attr) in INDEX:
                         target = (imp[1], f.attr)
-                    elif imp[1] == "app.db.models" and f.attr in MODEL_TABLE:
+                    elif _is_models_mod(imp[1]) and f.attr in MODEL_TABLE:
                         models_new.add(MODEL_TABLE[f.attr])
             if target and target != key:
                 calls.append((target[0], target[1], n.lineno))
         elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
             imp = imps.get(n.value.id)
-            if imp and imp[0] == "module" and imp[1] == "app.db.models" and n.attr in MODEL_TABLE:
+            if imp and imp[0] == "module" and _is_models_mod(imp[1]) and n.attr in MODEL_TABLE:
                 models_ref.add(MODEL_TABLE[n.attr])
         elif isinstance(n, ast.Name):
             imp = imps.get(n.id)
-            if imp and imp[0] == "name" and imp[1] == "app.db.models" and imp[2] in MODEL_TABLE:
+            if imp and imp[0] == "name" and _is_models_mod(imp[1]) and imp[2] in MODEL_TABLE:
                 models_ref.add(MODEL_TABLE[imp[2]])
         if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call) and isinstance(n.exc.func, ast.Name):
             cls = n.exc.func.id
@@ -241,7 +258,7 @@ def analyze(mod: str, func: str) -> dict:
 
 
 def follow(mod: str) -> bool:
-    return mod.startswith(FOLLOW_PREFIXES) or _module_part(mod).endswith(("service", "repository"))
+    return mod.startswith(FOLLOW_PREFIXES) or _module_layer(_module_part(mod)) in ("service", "repository")
 
 
 def is_controller(mod: str) -> bool:
