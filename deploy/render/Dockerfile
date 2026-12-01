@@ -38,6 +38,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY server/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Preload the smaller InsightFace model for Render's 512 MB instance.
+ARG FACE_MODEL=buffalo_s
+ENV FACE_MODEL=${FACE_MODEL}
+RUN python -c "from insightface.app import FaceAnalysis; m=FaceAnalysis(name='${FACE_MODEL}', providers=['CPUExecutionProvider']); m.prepare(ctx_id=0, det_size=(640, 640))"
+
 COPY server/ ./
 COPY --from=web /client/build/web ./web
 

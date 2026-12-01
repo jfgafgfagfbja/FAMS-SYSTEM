@@ -3,15 +3,15 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/formatters.dart';
-import '../../core/roles.dart';
-import '../../models/models.dart';
-import '../../widgets/camera_capture.dart';
-import '../../widgets/common.dart';
-import '../../modules/m04_learners/views/consent_form.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../../modules/m01_auth/controllers/auth_controller.dart';
+import '../../../core/formatters.dart';
+import '../../../core/roles.dart';
+import '../../../models/models.dart';
+import 'camera_capture.dart';
+import '../../../widgets/common.dart';
+import '../../m04_learners/views/consent_form.dart';
+import '../../../api/api.dart';
 
 /// Can bo/giang vien dang ky khuon mat ho SV (vd SV khong tu thao tac duoc).
 class EnrollForStudentPage extends StatefulWidget {
