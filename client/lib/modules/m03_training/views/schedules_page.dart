@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/formatters.dart';
-import '../../core/roles.dart';
-import '../../models/models.dart';
-import '../../widgets/common.dart';
-import '../../widgets/paged_list.dart';
+import '../../../core/api_client.dart';
+import '../../m01_auth/controllers/auth_controller.dart';
+import '../../../core/formatters.dart';
+import '../../../core/roles.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common.dart';
+import '../../../widgets/paged_list.dart';
 import 'class_detail_page.dart';
-import '../../api/api.dart';
+import '../../../api/api.dart';
 
 /// Toan bo lich hoc trong pham vi (P.DT/admin quan ly; P.CTSV/Khoa xem).
 class SchedulesPage extends StatelessWidget {

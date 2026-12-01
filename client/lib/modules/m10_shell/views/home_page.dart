@@ -11,7 +11,7 @@ import '../../../models/models.dart';
 import '../../../widgets/common.dart';
 import '../../../features/office/overview_page.dart';
 import '../../../features/parent/children_page.dart';
-import '../../../features/schedule/week_schedule_page.dart' show selfCheckinTitle;
+import '../../m03_training/views/week_schedule_page.dart' show selfCheckinTitle;
 import '../../../api/api.dart';
 
 /// Trang chu theo vai tro.

@@ -2,9 +2,9 @@
 from app.modules.m01_auth.schemas import *  # noqa: F401,F403  (MOD-01)
 from app.schemas.organization import *  # noqa: F401,F403
 from app.schemas.locations import *  # noqa: F401,F403
-from app.schemas.lecturers import *  # noqa: F401,F403
-from app.schemas.classes import *  # noqa: F401,F403
-from app.schemas.schedules import *  # noqa: F401,F403
+from app.modules.m03_training.lecturers_schemas import *  # noqa: F401,F403
+from app.modules.m03_training.classes_schemas import *  # noqa: F401,F403
+from app.modules.m03_training.schedules_schemas import *  # noqa: F401,F403
 from app.schemas.students import *  # noqa: F401,F403
 from app.schemas.parents import *  # noqa: F401,F403
 from app.schemas.faces import *  # noqa: F401,F403

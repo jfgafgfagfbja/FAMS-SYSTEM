@@ -5,7 +5,7 @@ from app import schemas
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.authz import CLASS_EDITORS, CLASS_VIEWERS, ENROLL_SCHEDULE_EDITORS
 from app.db import models
-from app.services import class_service, schedule_service
+from app.modules.m03_training import class_service, schedule_service
 
 router = APIRouter(prefix="/classes", tags=["classes"])
 Editors = Depends(require_roles(*CLASS_EDITORS))

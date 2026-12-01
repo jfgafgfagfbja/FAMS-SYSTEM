@@ -17,7 +17,7 @@ import 'attendance_api.dart';
 import 'catalog_api.dart';
 import 'people_api.dart';
 import 'report_api.dart';
-import 'training_api.dart';
+import '../modules/m03_training/controllers/training_api.dart';
 
 // Lop API cua mo-dun da chuyen vao modules/mXX_<ten>/controllers/ van duoc export o day,
 // nen trang cu chi can import 'api/api.dart' nhu truoc.
@@ -26,7 +26,7 @@ export 'attendance_api.dart';
 export 'catalog_api.dart';
 export 'people_api.dart';
 export 'report_api.dart';
-export 'training_api.dart';
+export '../modules/m03_training/controllers/training_api.dart';
 
 extension FamsApi on ApiClient {
   AuthApi get auth => AuthApi(this);
