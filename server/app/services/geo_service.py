@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db import models
-from app.repositories import location_repository
+from app.modules.m02_catalog.repositories import location_repository
 
 EARTH_RADIUS_M = 6_371_000
 

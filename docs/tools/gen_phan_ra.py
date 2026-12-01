@@ -123,9 +123,10 @@ def listener_reads(module: str) -> set[str]:
 
 
 # Trinh nghe thong bao doc lien ket phu huynh qua quan he ORM (phan tich tinh khong thay) -> khai bao them.
-LISTENER_READS = {"notifications": (listener_reads("app.services.parent_notify") | {"parents", "parent_students"})
+LISTENER_READS = {"notifications": (listener_reads("app.modules.m07_notifications.services.parent_notify")
+                                   | {"parents", "parent_students"})
                   - {"notifications"},
-                  "audit_logs": listener_reads("app.services.audit") - {"audit_logs"},
+                  "audit_logs": listener_reads("app.modules.m09_audit.services.audit") - {"audit_logs"},
                   "attendance_audits": set()}
 OWNERS = {fid for fid, _l in P.REDIRECT.values()} | {fid for fid, _l in P.REDIRECT_BY_SOURCE.values()}
 

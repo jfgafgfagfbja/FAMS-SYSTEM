@@ -529,7 +529,7 @@ def main() -> None:
                                             "auto_close_sessions_loop"),
         "JOB cleanup_expired_evidence": ("app.services.evidence_cleanup", "cleanup_expired_evidence",
                                          "cleanup_evidence_loop"),
-        "JOB send_pending_emails": ("app.services.parent_notify", "send_pending_emails",
+        "JOB send_pending_emails": ("app.modules.m07_notifications.services.parent_notify", "send_pending_emails",
                                     "send_notification_emails_loop"),
     }.items():
         chain = build_chain(mod, func)

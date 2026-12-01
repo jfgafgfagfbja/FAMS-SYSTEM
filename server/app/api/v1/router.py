@@ -1,13 +1,18 @@
 """Gom moi controller cua API v1 (gan tien to settings.API_PREFIX trong main.py)."""
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import (audit_logs, classes, faces, leave_requests, lecturers, locations,
-                                  notifications, parents, reports, rooms, schedules, sessions, staff,
-                                  students, units)
+from app.api.v1.endpoints import (classes, faces, leave_requests, lecturers, parents, reports,
+                                  schedules, sessions, students)
 # Mo-dun da chuyen sang app/modules/ (MVC theo mo-dun)
 from app.modules.m01_auth import controller as auth
 from app.modules.m01_auth import health_controller as health
 from app.modules.m01_auth import media_controller as media
+from app.modules.m02_catalog.controllers import (locations_controller as locations,
+                                                 rooms_controller as rooms,
+                                                 staff_controller as staff,
+                                                 units_controller as units)
+from app.modules.m07_notifications.controllers import notifications_controller as notifications
+from app.modules.m09_audit.controllers import audit_logs_controller as audit_logs
 
 api_router = APIRouter()
 

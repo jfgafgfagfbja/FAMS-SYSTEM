@@ -19,7 +19,8 @@ from app.core.media import delete_media
 from app.db import models
 from app.db.models import ROLE_LECTURER, ROLE_STUDENT
 from app.repositories import face_repository, student_repository
-from app.services import face_service, user_notify
+from app.services import face_service
+from app.modules.m07_notifications.services import user_notify
 from app.services.consent_service import withdraw_consent
 
 
