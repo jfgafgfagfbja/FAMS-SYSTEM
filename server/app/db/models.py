@@ -11,6 +11,7 @@ from app.db.database import Base
 # Import lai o day de code cu (`models.User`, `models.ROLE_ADMIN`...) va Alembic van thay du 22 bang.
 from app.modules.m01_auth.models import (  # noqa: E402,F401
     ROLE_ADMIN, ROLE_LECTURER, ROLE_STUDENT, ROLE_PARENT, ROLE_TRAINING, ROLE_AFFAIRS, ROLE_FACULTY, ROLE_FACULTY_LEADER, ROLE_BOARD, STAFF_ROLES, FACULTY_ROLES, PasswordReset, RefreshToken, RevokedToken, User)
+from app.modules.m04_learners.models import Student, Parent, ParentStudent  # noqa: E402,F401
 
 
 # Loai don vi -> vai tro cua can bo thuoc don vi do.
@@ -45,31 +46,6 @@ class Staff(Base):
 
     user: Mapped[User] = relationship()
     unit: Mapped[Unit] = relationship()
-
-
-class Student(Base):
-    __tablename__ = "students"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    student_code: Mapped[str] = mapped_column(String(20), unique=True)
-    major: Mapped[str] = mapped_column(String(100), default="")
-    cohort: Mapped[int] = mapped_column(default=0)
-    faculty_id: Mapped[int | None] = mapped_column(ForeignKey("units.id"), nullable=True)
-    consent_given: Mapped[bool] = mapped_column(default=False)
-    consent_given_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    # Dong y voi noi dung phien ban nao (core/consent.py), bang cach nao (self = SV tu bam,
-    # paper = SV ky giay, can bo nhap thay) va ai ghi nhan. Luu email dang chu thay vi khoa
-    # ngoai: bang nay da co mot khoa ngoai toi users (user_id), them khoa thu hai lam
-    # quan he "user" khong con xac dinh duoc; ban chup email cung doc duoc khi tai khoan
-    # can bo da bi xoa.
-    consent_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
-    consent_method: Mapped[str | None] = mapped_column(String(10), nullable=True)
-    consent_recorded_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
-
-    user: Mapped[User] = relationship(back_populates="student")
-    faculty: Mapped[Unit | None] = relationship()
-    embeddings: Mapped[list["FaceEmbedding"]] = relationship(back_populates="student")
-    enrollments: Mapped[list["Enrollment"]] = relationship(back_populates="student")
 
 
 class Lecturer(Base):
@@ -279,37 +255,6 @@ class LeaveRequest(Base):
     student: Mapped[Student] = relationship()
     schedule: Mapped[Schedule] = relationship()
     reviewer: Mapped[User | None] = relationship()
-
-
-class Parent(Base):
-    """Tai khoan phu huynh - admin/P.CTSV tao va lien ket thu cong voi (cac) con la SV
-    (khong tu dang ky/tu moi qua email, theo dung quy trinh quan ly nguoi dung hien co)."""
-    __tablename__ = "parents"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    phone: Mapped[str] = mapped_column(String(20), default="")
-    # Tuy chon nhan thong bao diem danh cua con (phu huynh tu doi trong trang Tai khoan).
-    # Di muon/vang luon co thong bao trong app; notify_present tat rieng tin "co mat" vi
-    # day la loai nhieu nhat (moi buoi mot tin) va it can chu y nhat.
-    notify_email: Mapped[bool] = mapped_column(default=True)
-    notify_present: Mapped[bool] = mapped_column(default=True)
-
-    user: Mapped[User] = relationship()
-    children: Mapped[list["ParentStudent"]] = relationship(
-        back_populates="parent", cascade="all, delete-orphan")
-
-
-class ParentStudent(Base):
-    """Lien ket phu huynh <-> sinh vien. 1 phu huynh co the theo doi nhieu con,
-    1 SV co the duoc nhieu phu huynh theo doi (vd ca cha lan me)."""
-    __tablename__ = "parent_students"
-    __table_args__ = (UniqueConstraint("parent_id", "student_id"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    parent_id: Mapped[int] = mapped_column(ForeignKey("parents.id"))
-    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
-
-    parent: Mapped[Parent] = relationship(back_populates="children")
-    student: Mapped[Student] = relationship()
 
 
 class Notification(Base):

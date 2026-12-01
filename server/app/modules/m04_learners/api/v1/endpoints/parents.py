@@ -6,7 +6,7 @@ from app.api.deps import DbSession, require_roles
 from app.core.authz import STUDENT_MANAGERS
 from app.db import models
 from app.db.models import ROLE_ADMIN, ROLE_AFFAIRS, ROLE_PARENT, ROLE_TRAINING
-from app.services import parent_service
+from app.modules.m04_learners.services import parent_service
 
 router = APIRouter(prefix="/parents", tags=["parents"])
 

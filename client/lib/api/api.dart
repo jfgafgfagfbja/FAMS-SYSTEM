@@ -15,7 +15,8 @@ import '../core/api_client.dart';
 import '../modules/m01_auth/controllers/auth_api.dart';
 import 'attendance_api.dart';
 import 'catalog_api.dart';
-import 'people_api.dart';
+import '../modules/m04_learners/controllers/learners_api.dart';
+import 'people_api.dart' show FacesApi;
 import 'report_api.dart';
 import 'training_api.dart';
 
@@ -24,7 +25,8 @@ import 'training_api.dart';
 export '../modules/m01_auth/controllers/auth_api.dart';
 export 'attendance_api.dart';
 export 'catalog_api.dart';
-export 'people_api.dart';
+export '../modules/m04_learners/controllers/learners_api.dart';
+export 'people_api.dart' show FacesApi;
 export 'report_api.dart';
 export 'training_api.dart';
 

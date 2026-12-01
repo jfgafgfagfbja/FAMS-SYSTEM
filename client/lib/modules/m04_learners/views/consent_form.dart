@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api_client.dart';
-import '../core/theme.dart';
-import '../models/models.dart';
-import 'common.dart';
-import '../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common.dart';
+import '../../../api/api.dart';
 
 /// Noi dung dong y su dung du lieu khuon mat (lay tu may chu) + o tick + nut xac nhan.
 ///

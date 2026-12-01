@@ -10,7 +10,7 @@ import '../../core/roles.dart';
 import '../../models/models.dart';
 import '../../widgets/camera_capture.dart';
 import '../../widgets/common.dart';
-import '../../widgets/consent_form.dart';
+import '../../modules/m04_learners/views/consent_form.dart';
 import '../../api/api.dart';
 
 /// Can bo/giang vien dang ky khuon mat ho SV (vd SV khong tu thao tac duoc).
