@@ -6,7 +6,7 @@ from app import schemas
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.authz import OVERVIEW_VIEWERS
 from app.db import models
-from app.services import report_service
+from app.modules.m08_reports import report_service
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 

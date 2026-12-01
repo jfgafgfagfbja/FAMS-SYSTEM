@@ -2,7 +2,8 @@
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.repositories import report_repository, student_repository
+from app.modules.m08_reports import report_repository
+from app.repositories import student_repository
 
 STATUSES = ("present", "late", "absent", "excused", "manual")
 

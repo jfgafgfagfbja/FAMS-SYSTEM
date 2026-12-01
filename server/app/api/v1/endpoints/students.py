@@ -6,7 +6,8 @@ from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.authz import STUDENT_MANAGERS
 from app.db import models
 from app.db.models import FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_LECTURER, ROLE_TRAINING
-from app.services import report_service, student_service
+from app.modules.m08_reports import report_service
+from app.services import student_service
 
 router = APIRouter(prefix="/students", tags=["students"])
 

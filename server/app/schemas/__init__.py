@@ -10,6 +10,6 @@ from app.schemas.parents import *  # noqa: F401,F403
 from app.schemas.faces import *  # noqa: F401,F403
 from app.schemas.attendance import *  # noqa: F401,F403
 from app.schemas.leaves import *  # noqa: F401,F403
-from app.schemas.reports import *  # noqa: F401,F403
+from app.modules.m08_reports.reports_schemas import *  # noqa: F401,F403
 from app.schemas.notifications import *  # noqa: F401,F403
 from app.schemas.audit_logs import *  # noqa: F401,F403

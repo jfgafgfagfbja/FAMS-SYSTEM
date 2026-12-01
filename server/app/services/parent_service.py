@@ -9,7 +9,8 @@ from app.db.models import ROLE_PARENT
 from app.repositories import parent_repository, student_repository
 from app.repositories.base import Page
 from app.modules.m01_auth import account_service
-from app.services import email_service, report_service
+from app.modules.m08_reports import report_service
+from app.services import email_service
 from app.services.mappers import student_out
 
 

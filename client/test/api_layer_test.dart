@@ -106,6 +106,7 @@ void main() {
       () => c.reports.warnings(): 'GET /reports/attendance/warnings',
       () => c.reports.exportExcel(): 'GET /reports/attendance/export',
       () => c.reports.overview(): 'GET /reports/overview',
+      () => c.reports.myAttendance(): 'GET /reports/my-attendance',
       () => c.notifications.read(6): 'POST /notifications/6/read',
       () => c.notifications.readAll(): 'POST /notifications/read-all',
       () => c.auditLogs.page(): 'GET /audit-logs',
