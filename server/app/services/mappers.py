@@ -5,14 +5,6 @@ from app.core.config import settings
 from app.db import models
 
 
-def face_status_of(student: models.Student) -> str:
-    statuses = {e.status for e in student.embeddings}
-    for status in ("approved", "pending", "rejected"):
-        if status in statuses:
-            return status
-    return "none"
-
-
 def lecturer_out(l: models.Lecturer) -> schemas.LecturerOut:
     return schemas.LecturerOut(
         id=l.id, lecturer_code=l.lecturer_code, full_name=l.user.full_name,

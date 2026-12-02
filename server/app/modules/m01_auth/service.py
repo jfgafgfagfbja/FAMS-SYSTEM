@@ -20,7 +20,7 @@ from app.db.models import ROLE_LECTURER, ROLE_STUDENT, STAFF_ROLES
 from app.modules.m01_auth import repository as user_repository
 from app.repositories import class_repository, lecturer_repository, staff_repository, student_repository
 from app.services import audit, email_service
-from app.services.mappers import face_status_of
+from app.modules.m04_learners.services.mappers import face_status_of
 
 logger = logging.getLogger(__name__)
 
