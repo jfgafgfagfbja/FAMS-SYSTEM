@@ -13,7 +13,7 @@ from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
 from app.repositories import (class_repository, leave_repository, schedule_repository, session_repository,
                               student_repository)
-from app.services import user_notify
+from app.modules.m07_notifications.services import user_notify
 from app.services.attendance_stats import compute_class_attendance_stats
 from app.services.geo_service import resolve_geofence
 from app.services.mappers import room_label

@@ -144,12 +144,12 @@
 
 | Mã | Chức năng | Tác nhân | API / nơi xử lý | Màn hình | Chuyển đổi | Kiểm thử | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| 7.01 | Sinh thông báo phụ huynh khi điểm danh/đổi trạng thái | Hệ thống | nội bộ: parent_notify | — | ✅ | ✅ `test_parent_notifications.py::test_checkin_notifies_parent`, `test_parent_notifications.py::test_status_correction_sends_update`, `test_parent_notifications.py::test_flipping_back_does_not_duplicate` | Hoạt động bình thường |
+| 7.01 | Sinh thông báo phụ huynh khi điểm danh/đổi trạng thái | Hệ thống | nội bộ: parent_notify | — | ✅ | ✅ `m07_notifications/test_parent_notifications.py::test_checkin_notifies_parent`, `m07_notifications/test_parent_notifications.py::test_status_correction_sends_update`, `m07_notifications/test_parent_notifications.py::test_flipping_back_does_not_duplicate` | Hoạt động bình thường |
 | 7.02 | Xem hộp thư thông báo | PH, SV, GV | `GET /api/v1/notifications` | Thông báo | ✅ | ✅ HTTP 200 | Hoạt động bình thường |
 | 7.03 | Đếm chưa đọc (chuông) | PH, SV | `GET /api/v1/notifications/unread-count` | Chuông thông báo | ✅ | ✅ HTTP 200 | Hoạt động bình thường |
 | 7.04 | Đánh dấu đã đọc | PH, SV, GV | `POST /api/v1/notifications/{notification_id}/read` | Thông báo | ✅ | ✅ HTTP 200, 404 | Hoạt động bình thường |
 | 7.05 | Đánh dấu đọc tất cả | PH, SV, GV | `POST /api/v1/notifications/read-all` | Thông báo | ✅ | ✅ HTTP 200 | Hoạt động bình thường |
-| 7.06 | Gửi email theo hàng đợi, thử lại tối đa 3 lần | Hệ thống | nền: run_notification_email_loop | — | ✅ | ✅ `test_parent_notifications.py::test_pending_email_is_sent`, `test_parent_notifications.py::test_failed_email_retried_then_given_up`, `test_parent_notifications.py::test_smtp_down_does_not_lose_mail` | Hoạt động bình thường |
+| 7.06 | Gửi email theo hàng đợi, thử lại tối đa 3 lần | Hệ thống | nền: run_notification_email_loop | — | ✅ | ✅ `m07_notifications/test_parent_notifications.py::test_pending_email_is_sent`, `m07_notifications/test_parent_notifications.py::test_failed_email_retried_then_given_up`, `m07_notifications/test_parent_notifications.py::test_smtp_down_does_not_lose_mail` | Hoạt động bình thường |
 | 7.07 | Xem tùy chọn nhận thông báo | PH | `GET /api/v1/parents/me/preferences` | Tài khoản | ✅ | ✅ HTTP 200, 403 | Hoạt động bình thường |
 | 7.08 | Cập nhật tùy chọn nhận thông báo | PH | `PATCH /api/v1/parents/me/preferences` | Tài khoản | ✅ | ✅ HTTP 200 | Hoạt động bình thường |
 | 7.09 | Thông báo cho SV / GV: kết quả duyệt, đơn xin phép mới, cảnh báo | Hệ thống | nội bộ: user_notify | Thông báo | ✅ | ✅ `test_leave_and_warnings.py::test_student_submits_leave_and_lecturer_is_notified` | Hoạt động bình thường · Thay đổi: Mới (góp ý 11/2026) |
@@ -175,9 +175,9 @@
 | Mã | Chức năng | Tác nhân | API / nơi xử lý | Màn hình | Chuyển đổi | Kiểm thử | Trạng thái |
 |---|---|---|---|---|---|---|---|
 | 9.01 | Ghi vết sửa điểm danh (attendance_audits) | Hệ thống | nội bộ: PATCH records | — | ✅ | ✅ `test_session_detail_and_records.py` | Hoạt động bình thường |
-| 9.02 | Ghi đăng nhập, đăng nhập sai, khóa, đăng xuất | Hệ thống | nội bộ: services/audit | — | ✅ | ✅ `test_audit_log.py::test_login_success_is_logged`, `test_audit_log.py::test_failed_login_logged_without_password`, `test_audit_log.py::test_logout_is_logged` | Hoạt động bình thường |
-| 9.03 | Ghi tự động mọi thêm/sửa/xóa dữ liệu quản lý | Hệ thống | nội bộ: services/audit | — | ✅ | ✅ `test_audit_log.py::test_create_is_logged_with_actor`, `test_audit_log.py::test_update_records_old_and_new_values`, `test_audit_log.py::test_password_change_never_stores_the_hash` | Hoạt động bình thường |
-| 9.04 | Ghi xuất báo cáo | Hệ thống | nội bộ: services/audit | — | ✅ | ✅ `test_audit_log.py::test_report_export_is_logged` | Hoạt động bình thường |
+| 9.02 | Ghi đăng nhập, đăng nhập sai, khóa, đăng xuất | Hệ thống | nội bộ: MOD-09 audit | — | ✅ | ✅ `m09_audit/test_audit_log.py::test_login_success_is_logged`, `m09_audit/test_audit_log.py::test_failed_login_logged_without_password`, `m09_audit/test_audit_log.py::test_logout_is_logged` | Hoạt động bình thường |
+| 9.03 | Ghi tự động mọi thêm/sửa/xóa dữ liệu quản lý | Hệ thống | nội bộ: MOD-09 audit | — | ✅ | ✅ `m09_audit/test_audit_log.py::test_create_is_logged_with_actor`, `m09_audit/test_audit_log.py::test_update_records_old_and_new_values`, `m09_audit/test_audit_log.py::test_password_change_never_stores_the_hash` | Hoạt động bình thường |
+| 9.04 | Ghi xuất báo cáo | Hệ thống | nội bộ: MOD-09 audit | — | ✅ | ✅ `m09_audit/test_audit_log.py::test_report_export_is_logged` | Hoạt động bình thường |
 | 9.05 | Tra cứu, lọc nhật ký (LĐ Khoa chỉ Khoa mình) | QTV, LĐ Khoa | `GET /api/v1/audit-logs` | Nhật ký hệ thống | ✅ | ✅ HTTP 200, 403 | Hoạt động bình thường |
 | 9.06 | Dọn ảnh bằng chứng quá 90 ngày | Hệ thống | nền: run_cleanup_loop | — | ✅ | ✅ `test_evidence_cleanup.py` | Hoạt động bình thường |
 | 9.07 | Nhật ký ứng dụng (log dịch vụ) | Vận hành | nội bộ: logging | — | ✅ | ✅ `test_infrastructure.py` | Hoạt động bình thường · Thay đổi: Mới: log có request-id, định dạng thống nhất |

@@ -14,12 +14,12 @@
 # (Phân công chia lại ngày 26/11/2026 – docs/nhom/KE_HOACH_NHIEM_VU_MVC_CLOUD.md mục 3)
 
 # MOD-02 Danh mục, MOD-07 Thông báo, MOD-09 Nhật ký – TV2 (@nguyenthai9351-code): bỏ dấu # trong PR đầu tiên
-# /server/app/modules/m02_catalog/       @nguyenthai9351-code
-# /server/app/modules/m07_notifications/ @nguyenthai9351-code
-# /server/app/modules/m09_audit/         @nguyenthai9351-code
-# /client/lib/modules/m02_catalog/       @nguyenthai9351-code
-# /client/lib/modules/m07_notifications/ @nguyenthai9351-code
-# /client/lib/modules/m09_audit/         @nguyenthai9351-code
+/server/app/modules/m02_catalog/       @nguyenthai9351-code
+/server/app/modules/m07_notifications/ @nguyenthai9351-code
+/server/app/modules/m09_audit/         @nguyenthai9351-code
+/client/lib/modules/m02_catalog/       @nguyenthai9351-code
+/client/lib/modules/m07_notifications/ @nguyenthai9351-code
+/client/lib/modules/m09_audit/         @nguyenthai9351-code
 
 # MOD-04 Người học, MOD-05 Khuôn mặt – TV3 (@YNCoder205): bỏ dấu # trong PR đầu tiên
 # /server/app/modules/m04_learners/      @YNCoder205

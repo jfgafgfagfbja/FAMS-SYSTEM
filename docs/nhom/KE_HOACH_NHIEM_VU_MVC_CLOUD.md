@@ -320,7 +320,7 @@ Students nếu cả nhóm có email sinh viên.
 | 26/11/2026 | Chia lại theo khối lượng code đo thực tế: MOD-03 sang TV5; MOD-07, MOD-09 sang TV2 (mục 3); cập nhật `CODEOWNERS`, `client/lib/modules/README.md` | TV1 | ✅ |
 | 30/11/2026 | Gửi thông báo phân công: mỗi người 1 issue giao đúng tài khoản ([#1](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/1)–[#5](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/5)), có danh sách việc và hạn | TV1 | ✅ |
 | 30/11/2026 | `AuthApi` sang `modules/m01_auth/controllers/auth_api.dart`; `trace_code.py` đọc lớp API trong `controllers/`; sinh lại tài liệu (44/44 sơ đồ cân bằng, 0/1750 liên kết hỏng); bật bảo vệ nhánh `main` | TV1 | ✅ client 43/43 test, analyze sạch |
-| — | MOD-02, MOD-07, MOD-09 | TV2 | chưa |
+| 01/12/2026 | Hoàn thành mã MOD-02, MOD-07, MOD-09; README, CODEOWNERS và lọc phòng theo tòa nhà; đưa các thay đổi vào [PR #8](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/pull/8), commit `9a8ee6f` | TV2 | ✅ CI server, client và stack-smoke đều đạt; PR chờ chủ sở hữu repo review/gộp, issue #2 chưa đóng |
 | — | MOD-04, MOD-05 | TV3 | chưa |
 | — | MOD-06 | TV4 | chưa |
 | — | MOD-03, MOD-08 | TV5 | chưa |
