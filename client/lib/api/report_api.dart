@@ -4,8 +4,6 @@ library;
 import 'dart:typed_data';
 
 import '../core/api_client.dart';
-export '../modules/m07_notifications/controllers/notifications_api.dart';
-export '../modules/m09_audit/controllers/audit_logs_api.dart';
 
 class ReportsApi {
   const ReportsApi(this._c);
