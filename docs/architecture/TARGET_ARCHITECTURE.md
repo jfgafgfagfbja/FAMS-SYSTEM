@@ -41,12 +41,10 @@ server/
 │   │   ├── deps.py              DbSession, CurrentUser, require_roles
 │   │   └── v1/
 │   │       ├── router.py        gom 17 controller + mô tả nhóm cho Swagger
-│   │       └── endpoints/       health, auth, units, staff, locations, rooms, lecturers, classes,
-│   │                            schedules, students, parents, faces, sessions, reports,
-│   │                            notifications, audit_logs, media
-│   ├── services/                nghiệp vụ theo module (bảng 2.2) + service kỹ thuật sẵn có
-│   ├── repositories/            base (Page, paginate) + 15 repository theo bảng/nhóm bảng
-│   ├── schemas/                 Pydantic theo module (auth, organization, locations, …) — `from app import schemas`
+│   │       └── endpoints/       phần còn lại; các mô-đun MVC đăng ký từ `app/modules/`
+│   ├── services/                nghiệp vụ dùng chung và service kỹ thuật
+│   ├── repositories/            base (Page, paginate) + repository dùng chung
+│   ├── schemas/                 Pydantic facade — `from app import schemas`
 │   ├── db/                      database.py (engine, SessionLocal, get_db), models.py (21 bảng)
 │   ├── core/                    config, security (JWT/refresh), authz (ma trận quyền), exceptions,
 │   │                            logging (request id), rate_limit, media (URL ký), consent, timeutil
@@ -98,7 +96,7 @@ Ngoại lệ có chủ đích — một số service **kỹ thuật** có sẵn 
   Định dạng: `{"detail", "code"}` — giữ `detail` như bản gốc.
 - `core/logging.py`: middleware ASGI gắn `X-Request-ID`, đo thời gian, ghi `fams.access`; mọi dòng log có `[request_id]`.
 - Một request = một `Session` (`api/deps.DbSession`); service commit cuối use case. Sự kiện SQLAlchemy
-  (`services/audit.py`, `services/parent_notify.py`) được import tường minh trong `main.py`.
+  (`m09_audit/services/audit.py`, `m07_notifications/services/parent_notify.py`) được import tường minh trong `main.py`.
 
 ### 2.5 Tác vụ nền (`jobs/scheduler.py`)
 

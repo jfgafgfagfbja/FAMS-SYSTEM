@@ -15,20 +15,3 @@ class ReportsApi {
   Future<dynamic> overview({Map<String, dynamic>? query}) => _c.get('/reports/overview', query: query);
   Future<dynamic> myAttendance() => _c.get('/reports/my-attendance');
 }
-
-class NotificationsApi {
-  const NotificationsApi(this._c);
-  final ApiClient _c;
-
-  Future<dynamic> list({Map<String, dynamic>? query}) => _c.get('/notifications', query: query);
-  Future<dynamic> unreadCount() => _c.get('/notifications/unread-count');
-  Future<dynamic> readAll() => _c.post('/notifications/read-all');
-  Future<dynamic> read(Object id) => _c.post('/notifications/$id/read');
-}
-
-class AuditLogsApi {
-  const AuditLogsApi(this._c);
-  final ApiClient _c;
-
-  Future<PageResult<Map<String, dynamic>>> page({Map<String, dynamic>? query}) => _c.getPage('/audit-logs', query: query);
-}

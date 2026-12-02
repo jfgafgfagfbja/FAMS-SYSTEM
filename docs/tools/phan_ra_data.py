@@ -279,7 +279,8 @@ LEAF = {
     "2.12": dict(vao="mã địa điểm", ra="xác nhận xóa",
                  xl=["Chặn (409) khi địa điểm đang gắn với lịch học", "Xóa địa điểm"]),
     "2.18": dict(
-        refs=["FILE client/lib/features/admin/locations_page.dart", "FILE client/lib/features/admin/rooms_page.dart"],
+        refs=["FILE client/lib/modules/m02_catalog/views/locations_page.dart",
+              "FILE client/lib/modules/m02_catalog/views/rooms_page.dart"],
         ent=["QTV", "PDT"], vao="cho phép truy cập vị trí thiết bị", ra="tọa độ điền sẵn vào form",
         xl=["Xin quyền vị trí của trình duyệt / thiết bị (gói geolocator)",
             "Đọc tọa độ hiện tại khi người dùng đứng tại cơ sở",
@@ -290,7 +291,7 @@ LEAF = {
                  xl=["Đọc phòng kèm khu vực (location)", "Lọc theo điều kiện"]),
     "2.14": dict(vao="yêu cầu", ra="danh sách tòa nhà",
                  xl=["Lấy các tòa nhà khác nhau trong danh sách phòng"],
-                 note="Giao diện không gọi endpoint này: trang Phòng học tự tính danh sách tòa nhà từ danh sách phòng."),
+                 note="Trang Phòng học lấy danh sách tòa nhà từ endpoint này để lọc phòng."),
     "2.15": dict(vao="mã, tên, tòa nhà, khu vực, tọa độ riêng, bán kính", ra="phòng vừa tạo",
                  xl=["Mã phòng duy nhất; khu vực (location) phải tồn tại",
                      "Tọa độ riêng phải đủ cả vĩ độ lẫn kinh độ hoặc bỏ trống cả hai",
@@ -446,7 +447,8 @@ LEAF = {
                      "Phản hồi kết quả + lý do cho SV (5.2.4)"],
                  kho=[("W", "F1")]),
     "5.09": dict(
-        refs=["FN app.services.face_data_service._decide", "FN app.services.user_notify.notify"],
+        refs=["FN app.services.face_data_service._decide",
+              "FN app.modules.m07_notifications.services.user_notify.notify"],
         ent=["SV"], vao="", ra="thông báo kết quả duyệt khuôn mặt (kèm lý do không hợp lệ)",
         xl=["Nhận quyết định của P.CTSV (5.2.2 duyệt / 5.2.3 từ chối)",
             "Soạn thông báo: duyệt ⇒ từ nay điểm danh bằng khuôn mặt được; từ chối ⇒ kèm lý do không hợp lệ, hướng dẫn chụp lại",
@@ -566,7 +568,7 @@ LEAF = {
                      "Phản hồi kết quả + lý do cho SV (6.5.5)"]),
     "6.23": dict(
         refs=["FN app.services.leave_service.approve", "FN app.services.leave_service.reject",
-              "FN app.services.user_notify.notify"],
+              "FN app.modules.m07_notifications.services.user_notify.notify"],
         ent=["SV"], vao="", ra="thông báo kết quả duyệt đơn (kèm lý do không hợp lệ)",
         xl=["Nhận quyết định của người duyệt (6.5.3 duyệt / 6.5.4 từ chối)",
             "Soạn thông báo: duyệt ⇒ buổi đó tính vắng có phép; từ chối ⇒ kèm lý do không hợp lệ",
@@ -587,8 +589,9 @@ LEAF = {
 
     # ======================================================== PH7
     "7.01": dict(
-        refs=["FN app.services.parent_notify._notify_on_attendance_change",
-              "FN app.services.parent_notify._queue_for_record", "FN app.services.parent_notify._compose"],
+        refs=["FN app.modules.m07_notifications.services.parent_notify._notify_on_attendance_change",
+              "FN app.modules.m07_notifications.services.parent_notify._queue_for_record",
+              "FN app.modules.m07_notifications.services.parent_notify._compose"],
         vao="", ra="",
         xl=["Sự kiện before_flush: bản ghi điểm danh được TẠO hoặc ĐỔI trạng thái",
             "Tạo thông báo cho mọi phụ huynh liên kết với SV; loại attendance_present (bỏ qua nếu phụ huynh tắt tin có mặt), "
@@ -611,7 +614,8 @@ LEAF = {
             "Gửi qua SMTP ⇒ thành công: sent",
             "Lỗi ⇒ tăng số lần thử; quá 3 lần ⇒ failed kèm nội dung lỗi"]),
     "7.09": dict(
-        refs=["FN app.services.user_notify.notify", "FN app.services.user_notify.notify_absence_warnings"],
+        refs=["FN app.modules.m07_notifications.services.user_notify.notify",
+              "FN app.modules.m07_notifications.services.user_notify.notify_absence_warnings"],
         ent=["SV", "GV", "PH"], vao="", ra="thông báo: kết quả duyệt, đơn xin phép mới, cảnh báo chuyên cần",
         xl=["Tạo thông báo trong hộp thư của người nhận, cùng giao dịch với nghiệp vụ gây ra",
             "SV: kết quả duyệt khuôn mặt (5.2.4), kết quả duyệt đơn (6.5.5), cảnh báo chuyên cần (8.2.3)",
@@ -642,7 +646,7 @@ LEAF = {
                  xl=["Thống kê lớp như 8.2.1 (bước THỐNG KÊ trước)",
                      "Sau thống kê: giữ SV có tỉ lệ vắng ≥ ngưỡng ABSENCE_WARN_RATIO (0.2) — có phép không tính"]),
     "8.11": dict(
-        refs=["FN app.services.user_notify.notify_absence_warnings",
+        refs=["FN app.modules.m07_notifications.services.user_notify.notify_absence_warnings",
               "FN app.services.attendance_stats.compute_class_attendance_stats"],
         vao="", ra="",
         xl=["Sau khi đóng phiên (6.1.4 / 6.1.5): thống kê lại chuyên cần lớp, so với trước khi đóng",
@@ -679,13 +683,15 @@ LEAF = {
             "Không có chức năng sửa hay xóa vết đã ghi"],
         kho=[("W", "attendance_audits")]),
     "9.02": dict(
-        refs=["FN app.services.audit.record_event"],
+        refs=["FN app.modules.m09_audit.services.audit.record_event"],
         vao="", ra="",
         xl=["Ghi tường minh auth.login, auth.login_failed (có email, không có mật khẩu), auth.login_locked, auth.logout",
             "Kèm IP, vai trò tại thời điểm ghi, kết quả"],
         kho=[("W", "audit_logs")]),
     "9.03": dict(
-        refs=["FN app.services.audit._audit_after_flush", "FN app.services.audit._diff", "FN app.services.audit.set_actor"],
+        refs=["FN app.modules.m09_audit.services.audit._audit_after_flush",
+              "FN app.modules.m09_audit.services.audit._diff",
+              "FN app.modules.m09_audit.services.audit.set_actor"],
         vao="", ra="",
         xl=["Sự kiện after_flush: mọi thêm / sửa / xóa trên 15 loại đối tượng quản lý",
             "Một dòng: người thao tác (email, vai trò), hành động, đối tượng + nhãn, Khoa liên quan, IP, kết quả, "
@@ -694,7 +700,7 @@ LEAF = {
             "Không ghi việc TẠO bản ghi điểm danh (luồng thường); thay đổi từ tác vụ nền ghi là \"hệ thống\""],
         kho=[("W", "audit_logs")]),
     "9.04": dict(
-        refs=["FN app.services.audit.record_event"],
+        refs=["FN app.modules.m09_audit.services.audit.record_event"],
         vao="", ra="",
         xl=["Ghi report.exported: lớp, học kỳ, người xuất"],
         kho=[("W", "audit_logs")]),
@@ -716,20 +722,21 @@ LEAF = {
     "10.01": dict(refs=["FILE client/lib/router.dart", "FILE client/lib/core/roles.dart"], ent=["ND"],
                   vao="đường dẫn trang", ra="trang được phép hoặc chuyển hướng",
                   xl=["Menu dựng theo vai trò", "Chưa đăng nhập ⇒ /splash rồi /login; route không có quyền ⇒ về trang chủ"]),
-    "10.02": dict(refs=["FILE client/lib/features/auth/login_page.dart", "FILE client/lib/core/config.dart"], ent=["ND"],
+    "10.02": dict(refs=["FILE client/lib/modules/m01_auth/views/login_page.dart", "FILE client/lib/core/config.dart"], ent=["ND"],
                   vao="email, mật khẩu, địa chỉ máy chủ (tùy chọn)", ra="vào trang chủ theo vai trò",
                   xl=["Chuẩn hóa địa chỉ máy chủ (tự ghép /api/v1)", "Gọi đăng nhập (1.1.1), lưu token an toàn"]),
-    "10.03": dict(refs=["FILE client/lib/features/auth/account_page.dart"], ent=["ND"],
+    "10.03": dict(refs=["FILE client/lib/modules/m01_auth/views/account_page.dart"], ent=["ND"],
                   vao="mật khẩu hiện tại, mật khẩu mới", ra="thông báo kết quả",
                   xl=["Gọi đổi mật khẩu (1.2.1), lưu token mới trả về"]),
-    "10.04": dict(refs=["FILE client/lib/widgets/notification_bell.dart", "FILE client/lib/features/parent/notifications_page.dart"],
+    "10.04": dict(refs=["FILE client/lib/modules/m07_notifications/views/notification_bell.dart",
+                        "FILE client/lib/modules/m07_notifications/views/notifications_page.dart"],
                   ent=["PH"], vao="mở chuông / hộp thư", ra="số chưa đọc, danh sách thông báo",
                   xl=["Gọi 7.2.2 định kỳ để cập nhật chuông", "Mở hộp thư: 7.2.1, đánh dấu đã đọc 7.2.3 / 7.2.4"]),
     "10.05": dict(refs=["FILE client/lib/models/models.dart"], ent=["ND"], vao="JSON từ API", ra="đối tượng Dart",
                   xl=["Chuyển JSON thành lớp dữ liệu, chịu được trường thiếu / null"]),
     "10.06": dict(refs=["FILE client/lib/core/formatters.dart"], ent=["ND"], vao="giá trị thô", ra="chuỗi hiển thị",
                   xl=["Định dạng ngày giờ (+07:00), phần trăm, nhãn trạng thái điểm danh"]),
-    "10.07": dict(refs=["FILE client/lib/core/theme.dart", "FILE client/lib/features/auth/account_page.dart"], ent=["ND"],
+    "10.07": dict(refs=["FILE client/lib/core/theme.dart", "FILE client/lib/modules/m01_auth/views/account_page.dart"], ent=["ND"],
                   vao="chọn Theo hệ thống / Sáng / Tối", ra="giao diện đổi ngay, nhớ sau khi tải lại",
                   xl=["Lưu lựa chọn trên thiết bị", "Áp dụng bảng màu sáng hoặc tối cho toàn ứng dụng"]),
 }

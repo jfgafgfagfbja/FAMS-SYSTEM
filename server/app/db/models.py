@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (Date, DateTime, Float, ForeignKey, Index, String, Text, Time,
-                        UniqueConstraint, func, text)
+                        UniqueConstraint, func)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
@@ -11,41 +11,20 @@ from app.db.database import Base
 # Import lai o day de code cu (`models.User`, `models.ROLE_ADMIN`...) va Alembic van thay du 22 bang.
 from app.modules.m01_auth.models import (  # noqa: E402,F401
     ROLE_ADMIN, ROLE_LECTURER, ROLE_STUDENT, ROLE_PARENT, ROLE_TRAINING, ROLE_AFFAIRS, ROLE_FACULTY, ROLE_FACULTY_LEADER, ROLE_BOARD, STAFF_ROLES, FACULTY_ROLES, PasswordReset, RefreshToken, RevokedToken, User)
-from app.modules.m04_learners.models import Student, Parent, ParentStudent  # noqa: E402,F401
-
-
-# Loai don vi -> vai tro cua can bo thuoc don vi do.
-UNIT_FACULTY = "faculty"
-UNIT_TRAINING = "training"
-UNIT_AFFAIRS = "student_affairs"
-UNIT_BOARD = "board"
-ROLE_BY_UNIT_TYPE = {
-    UNIT_FACULTY: ROLE_FACULTY,
-    UNIT_TRAINING: ROLE_TRAINING,
-    UNIT_AFFAIRS: ROLE_AFFAIRS,
-    UNIT_BOARD: ROLE_BOARD,
-}
-
-
-class Unit(Base):
-    """Don vi trong truong: Khoa, Phong Dao tao, Phong Cong tac SV, Ban nganh."""
-    __tablename__ = "units"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(30), unique=True)
-    name: Mapped[str] = mapped_column(String(255))
-    type: Mapped[str] = mapped_column(String(20))  # faculty | training | student_affairs | board
-
-
-class Staff(Base):
-    """Ho so can bo phong ban - 1 user thuoc dung 1 don vi, vai tro suy ra tu loai don vi."""
-    __tablename__ = "staff"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
-    unit_id: Mapped[int] = mapped_column(ForeignKey("units.id"))
-    position: Mapped[str] = mapped_column(String(100), default="")
-
-    user: Mapped[User] = relationship()
-    unit: Mapped[Unit] = relationship()
+from app.modules.m02_catalog.models import (  # noqa: E402,F401
+    ROLE_BY_UNIT_TYPE,
+    UNIT_AFFAIRS,
+    UNIT_BOARD,
+    UNIT_FACULTY,
+    UNIT_TRAINING,
+    Location,
+    Room,
+    Staff,
+    Unit,
+)
+from app.modules.m04_learners.models import Parent, ParentStudent, Student  # noqa: E402,F401
+from app.modules.m07_notifications.models import Notification  # noqa: E402,F401
+from app.modules.m09_audit.models import AuditLog, AttendanceAudit  # noqa: E402,F401
 
 
 class Lecturer(Base):
@@ -85,45 +64,6 @@ class Enrollment(Base):
 
     student: Mapped[Student] = relationship(back_populates="enrollments")
     clazz: Mapped[Class] = relationship(back_populates="enrollments")
-
-
-class Location(Base):
-    """Dia diem diem danh (co so/toa nha) kem ban kinh cho phep khi SV tu diem danh bang GPS.
-    GPS trong nha sai so hang chuc met nen doi chieu theo khu vuc, khong theo tung phong."""
-    __tablename__ = "locations"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(30), unique=True)
-    name: Mapped[str] = mapped_column(String(255))
-    latitude: Mapped[float] = mapped_column(Float)
-    longitude: Mapped[float] = mapped_column(Float)
-    radius_m: Mapped[float] = mapped_column(Float, default=150.0)
-    # Ap dung cho lich hoc chua gan dia diem rieng. Toi da 1 dia diem mac dinh (api/locations.py).
-    is_default: Mapped[bool] = mapped_column(default=False)
-
-
-class Room(Base):
-    """Phong hoc trong truong - danh muc de xep lich thay cho o chu tu do.
-
-    Phong co the co toa do rieng de lay tam doi chieu sat hon toa nha; nhung ban kinh
-    luon duoc nang len it nhat ROOM_MIN_RADIUS_M vi GPS dien thoai khong phan biet noi
-    hai phong canh nhau (sai so trong nha hang chuc met). Phong khong co toa do thi
-    dung toa do cua khu vuc (location) chua no.
-    """
-    __tablename__ = "rooms"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(30), unique=True)
-    name: Mapped[str] = mapped_column(String(255))
-    building: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    floor: Mapped[int | None] = mapped_column(nullable=True)
-    capacity: Mapped[int | None] = mapped_column(nullable=True)
-    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
-    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
-    radius_m: Mapped[float | None] = mapped_column(Float, nullable=True)
-    location_id: Mapped[int] = mapped_column(ForeignKey("locations.id"), index=True)
-    # Phong ngung su dung: an khoi o chon lich moi nhung giu nguyen lich su.
-    is_active: Mapped[bool] = mapped_column(default=True)
-
-    location: Mapped[Location] = relationship()
 
 
 class Schedule(Base):
@@ -185,21 +125,6 @@ class AttendanceRecord(Base):
     student: Mapped[Student] = relationship()
 
 
-class AttendanceAudit(Base):
-    """Luu vet moi lan giang vien/admin/phong ban sua trang thai 1 attendance record."""
-    __tablename__ = "attendance_audits"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    record_id: Mapped[int] = mapped_column(ForeignKey("attendance_records.id"))
-    changed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    old_status: Mapped[str] = mapped_column(String(10))
-    new_status: Mapped[str] = mapped_column(String(10))
-    reason: Mapped[str] = mapped_column(String(500))
-    changed_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-    record: Mapped[AttendanceRecord] = relationship()
-    user: Mapped[User] = relationship()
-
-
 class FaceEmbedding(Base):
     __tablename__ = "face_embeddings"
     # Chi muc HNSW cho tim lang gieng gan nhat theo cosine (migration 3425299cc20d). Khai bao o
@@ -255,74 +180,3 @@ class LeaveRequest(Base):
     student: Mapped[Student] = relationship()
     schedule: Mapped[Schedule] = relationship()
     reviewer: Mapped[User | None] = relationship()
-
-
-class Notification(Base):
-    """Thong bao gui toi mot nguoi dung: bao phu huynh moi lan con duoc ghi nhan diem danh
-    (services/parent_notify.py); bao SV ket qua duyet khuon mat / don xin phep, canh bao vang
-    sau thong ke cho SV va phu huynh; bao giang vien co don xin phep moi (services/user_notify.py).
-
-    Mot dong vua la muc trong hop thu cua app, vua la hang doi gui email (cac cot email_*):
-    viec diem danh chi ghi dong nay trong cung giao dich, con email do tac vu nen gui sau.
-    Gmail cham hay mat mang vi the khong lam cham hay hong viec diem danh, va thu loi duoc
-    thu gui lai.
-    """
-    __tablename__ = "notifications"
-    # Mot ban ghi diem danh chi bao mot lan cho moi loai su kien, ke ca khi luong ghi bi
-    # chay lai. Doi trang thai (vd vang -> co phep) la loai khac nen van bao them.
-    __table_args__ = (
-        UniqueConstraint("user_id", "record_id", "kind"),
-        # Tac vu gui email chi quet cac dong dang cho (migration b8e2d5f1c947).
-        Index("ix_notifications_email_pending", "id",
-              postgresql_where=text("email_status = 'pending'")),
-    )
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    kind: Mapped[str] = mapped_column(String(30))
-    title: Mapped[str] = mapped_column(String(255))
-    body: Mapped[str] = mapped_column(Text)
-    link: Mapped[str | None] = mapped_column(String(255), nullable=True)  # duong dan trong app
-    record_id: Mapped[int | None] = mapped_column(
-        ForeignKey("attendance_records.id", ondelete="SET NULL"), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    read_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    # pending: cho gui | sent: da gui | failed: thu het so lan van loi | skipped: khong gui
-    # (phu huynh tat email, hoac may chu chua cau hinh SMTP)
-    email_status: Mapped[str] = mapped_column(String(10), default="skipped")
-    email_attempts: Mapped[int] = mapped_column(default=0)
-    email_error: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    emailed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-
-    user: Mapped[User] = relationship()
-    record: Mapped["AttendanceRecord | None"] = relationship()
-
-
-class AuditLog(Base):
-    """Nhat ky he thong: ai, luc nao, lam gi, voi doi tuong nao, tu dia chi nao.
-
-    Moi thay doi du lieu quan ly (them/sua/xoa SV, GV, lop, lich, phong, don vi, can bo,
-    duyet khuon mat, dong y sinh trac hoc, mo/dong phien, sua ket qua diem danh...) duoc
-    ghi TU DONG o tang SQLAlchemy (services/audit.py) - khong phu thuoc tung endpoint nho
-    goi ham ghi log. Dang nhap/dang xuat/xuat bao cao thi ghi tuong minh.
-
-    Khong bao gio luu mat khau, ma OTP, vector khuon mat hay anh: cac cot do chi ghi la
-    "da thay doi". Cot actor_email/actor_role/target_label la ban chup tai thoi diem ghi
-    de van doc duoc khi tai khoan/doi tuong da bi xoa.
-    """
-    __tablename__ = "audit_logs"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
-    actor_id: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
-    actor_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    actor_role: Mapped[str | None] = mapped_column(String(30), nullable=True)
-    action: Mapped[str] = mapped_column(String(50), index=True)
-    target_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
-    target_id: Mapped[int | None] = mapped_column(nullable=True)
-    target_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    # Khoa lien quan - de Lanh dao Khoa chi xem nhat ky trong pham vi Khoa minh.
-    faculty_id: Mapped[int | None] = mapped_column(
-        ForeignKey("units.id", ondelete="SET NULL"), nullable=True, index=True)
-    ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    success: Mapped[bool] = mapped_column(default=True)
-    detail: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON: {truong: [cu, moi]}
