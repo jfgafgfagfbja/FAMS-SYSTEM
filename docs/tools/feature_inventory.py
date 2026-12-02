@@ -225,15 +225,15 @@ PHAN_HE = [
  ("PH9", "Nhật ký hệ thống", [
   ("9.01", "Ghi vết sửa điểm danh (attendance_audits)", "Hệ thống", "nội bộ: PATCH records",
    "", ["test_session_detail_and_records.py"], ""),
-  ("9.02", "Ghi đăng nhập, đăng nhập sai, khóa, đăng xuất", "Hệ thống", "nội bộ: services/audit", "",
+  ("9.02", "Ghi đăng nhập, đăng nhập sai, khóa, đăng xuất", "Hệ thống", "nội bộ: MOD-09 audit", "",
    ["m09_audit/test_audit_log.py::test_login_success_is_logged",
     "m09_audit/test_audit_log.py::test_failed_login_logged_without_password",
     "m09_audit/test_audit_log.py::test_logout_is_logged"], ""),
-  ("9.03", "Ghi tự động mọi thêm/sửa/xóa dữ liệu quản lý", "Hệ thống", "nội bộ: services/audit", "",
+  ("9.03", "Ghi tự động mọi thêm/sửa/xóa dữ liệu quản lý", "Hệ thống", "nội bộ: MOD-09 audit", "",
    ["m09_audit/test_audit_log.py::test_create_is_logged_with_actor",
     "m09_audit/test_audit_log.py::test_update_records_old_and_new_values",
     "m09_audit/test_audit_log.py::test_password_change_never_stores_the_hash"], ""),
-  ("9.04", "Ghi xuất báo cáo", "Hệ thống", "nội bộ: services/audit", "",
+  ("9.04", "Ghi xuất báo cáo", "Hệ thống", "nội bộ: MOD-09 audit", "",
    ["m09_audit/test_audit_log.py::test_report_export_is_logged"], ""),
   ("9.05", "Tra cứu, lọc nhật ký (LĐ Khoa chỉ Khoa mình)", "QTV, LĐ Khoa", "GET /audit-logs", "Nhật ký hệ thống", [], ""),
   ("9.06", "Dọn ảnh bằng chứng quá 90 ngày", "Hệ thống", "nền: run_cleanup_loop", "",
@@ -262,18 +262,27 @@ METHOD_RE = re.compile(r"^(GET|POST|PATCH|PUT|DELETE) (/\S*)$")
 
 
 def _load_junit(path: Path | None) -> dict[str, str]:
-    """{"file.py::ten_test": "passed"|"failed"|"skipped"} tu file JUnit XML cua pytest."""
+    """{"file.py::ten_test": "passed"|"failed"|"skipped"} tu file JUnit XML cua pytest.
+
+    Test trong thu muc mo-dun (tests/m07_notifications/test_x.py) co ca 2 khoa:
+    "test_x.py::ten" va "m07_notifications/test_x.py::ten" - bang chung ghi kieu nao cung khop.
+    """
     if not path or not path.exists():
         return {}
     result = {}
     for case in ET.parse(path).getroot().iter("testcase"):
-        file = case.get("classname", "").split(".")[-1] + ".py"
+        parts = case.get("classname", "").split(".")
+        if parts and parts[0] == "tests":
+            parts = parts[1:]
         status = "passed"
         if case.find("failure") is not None or case.find("error") is not None:
             status = "failed"
         elif case.find("skipped") is not None:
             status = "skipped"
-        result[f"{file}::{case.get('name')}"] = status
+        name = case.get("name")
+        result[f"{parts[-1]}.py::{name}"] = status
+        if len(parts) > 1:
+            result["/".join(parts[:-1]) + f"/{parts[-1]}.py::{name}"] = status
     return result
 
 

@@ -321,9 +321,11 @@ Students nếu cả nhóm có email sinh viên.
 | 30/11/2026 | Gửi thông báo phân công: mỗi người 1 issue giao đúng tài khoản ([#1](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/1)–[#5](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/issues/5)), có danh sách việc và hạn | TV1 | ✅ |
 | 30/11/2026 | `AuthApi` sang `modules/m01_auth/controllers/auth_api.dart`; `trace_code.py` đọc lớp API trong `controllers/`; sinh lại tài liệu (44/44 sơ đồ cân bằng, 0/1750 liên kết hỏng); bật bảo vệ nhánh `main` | TV1 | ✅ client 43/43 test, analyze sạch |
 | 01/12/2026 | Hoàn thành mã MOD-02, MOD-07, MOD-09; README, CODEOWNERS và lọc phòng theo tòa nhà; đưa các thay đổi vào [PR #8](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/pull/8), commit `9a8ee6f` | TV2 | ✅ CI server, client và stack-smoke đều đạt; PR chờ chủ sở hữu repo review/gộp, issue #2 chưa đóng |
-| — | MOD-04, MOD-05 | TV3 | chưa |
+| 02/12/2026 | Review PR #8 (yêu cầu sửa README MOD-02, export API client); TV2 sửa, TV1 approve và **gộp PR #8** (`40196e0`); mở lại issue #2 (chờ TV2 kiểm tra trên cloud) | TV1, TV2 | ✅ |
+| 02/12/2026 | Sinh lại tài liệu sau PR #8; công cụ tài liệu nhận test trong thư mục mô-đun (`tests/mXX_<ten>/`: trạng thái JUnit, số dòng, liên kết); sửa 4 liên kết cũ trỏ tới tệp MOD-01 đã chuyển | TV1 | ✅ 277 test server; 134/134 chức năng ✅; 44/44 sơ đồ cân bằng; 165/165 liên kết tới code đúng tệp; 0/1750 liên kết hỏng |
+| — | MOD-04, MOD-05 | TV3 | đã đẩy nhánh, chưa mở PR |
 | — | MOD-06 | TV4 | chưa |
-| — | MOD-03, MOD-08 | TV5 | chưa |
+| — | MOD-03, MOD-08 | TV5 | PR #6, #7 chờ sửa + rebase sau #8 |
 
 ## Nguồn tham khảo (tra ngày 25/11/2026)
 
