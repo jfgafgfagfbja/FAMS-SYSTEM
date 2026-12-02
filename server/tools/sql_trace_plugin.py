@@ -51,11 +51,12 @@ def _tables(statement: str) -> set[tuple[str, str]]:
 
 # Nguon phat sinh cau SQL, xac dinh bang ngan xep loi goi (khung trong cung khop truoc):
 #   auth   - tang xac thuc / phan quyen (app/core/security.py, app/core/authz.py)
-#   notify - trinh nghe sinh thong bao phu huynh (app/services/parent_notify.py)
-#   audit  - trinh nghe / ham ghi nhat ky (app/services/audit.py)
+#   notify - listener thong bao (app/modules/m07_notifications/services/parent_notify.py)
+#   audit  - listener nhat ky (app/modules/m09_audit/services/audit.py)
 #   biz    - con lai: nghiep vu cua chinh endpoint / tac vu
 _ORIGINS = (("app/core/security.py", "auth"), ("app/core/authz.py", "auth"),
-            ("app/services/parent_notify.py", "notify"), ("app/services/audit.py", "audit"))
+            ("app/modules/m07_notifications/services/parent_notify.py", "notify"),
+            ("app/modules/m09_audit/services/audit.py", "audit"))
 
 
 def _origin() -> str:
@@ -136,7 +137,8 @@ def _wrap_job(module, name: str, key: str):
 
 
 def _install_job_wrappers():
-    from app.services import evidence_cleanup, parent_notify, session_service
+    from app.services import evidence_cleanup, session_service
+    from app.modules.m07_notifications.services import parent_notify
 
     _wrap_job(session_service, "auto_close_expired_sessions", "JOB auto_close_expired_sessions")
     _wrap_job(evidence_cleanup, "cleanup_expired_evidence", "JOB cleanup_expired_evidence")

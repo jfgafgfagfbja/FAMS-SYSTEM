@@ -6,7 +6,7 @@ import '../modules/m01_auth/controllers/auth_controller.dart';
 import '../core/roles.dart';
 import '../core/theme.dart';
 import 'common.dart';
-import 'notification_bell.dart';
+import '../modules/m07_notifications/views/notification_bell.dart';
 
 class NavItem {
   const NavItem(this.path, this.label, this.icon);

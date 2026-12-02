@@ -4,7 +4,7 @@
     def handler(db: DbSession, user: models.User = Depends(require_roles(ROLE_ADMIN))): ...
 
 Moi request dung MOT phien DB (get_db): service va repository nhan phien nay qua tham so,
-khong tu mo phien rieng - nho vay nhat ky he thong (services/audit.py) gan dung nguoi thao tac
+khong tu mo phien rieng - nho vay MOD-09 audit hook gan dung nguoi thao tac
 va moi thay doi nam trong cung giao dich cua request.
 """
 from typing import Annotated

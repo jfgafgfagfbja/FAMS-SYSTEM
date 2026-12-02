@@ -212,7 +212,7 @@ khoảng cách nếu được). Chặn khi: thiếu tọa độ (`location_requi
 - Email: thông báo vào hàng đợi (`email_status=pending`) nếu phụ huynh bật email và máy chủ có SMTP, ngược lại
   `skipped`. Tác vụ nền gửi theo lô, thử tối đa 3 lần rồi `failed` kèm lỗi. Việc điểm danh **không chờ** email.
 - Hộp thư: danh sách, số chưa đọc, đánh dấu một/tất cả đã đọc (chỉ thông báo của chính mình, 404 nếu không phải).
-- ★ **Thông báo cho SV / GV** (`services/user_notify.py`): kết quả duyệt khuôn mặt và đơn xin phép (SV), đơn xin phép
+- ★ **Thông báo cho SV / GV** (`m07_notifications/services/user_notify.py`): kết quả duyệt khuôn mặt và đơn xin phép (SV), đơn xin phép
   mới (GV lớp), cảnh báo chuyên cần (SV + phụ huynh — phụ huynh vào hàng đợi email nếu bật email). Hộp thư mở cho
   phụ huynh, sinh viên, giảng viên, Lãnh đạo Khoa.
 

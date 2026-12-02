@@ -13,7 +13,7 @@ from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.db.database import get_db
 from app.db import models
-from app.services.audit import set_actor
+from app.modules.m09_audit.services.audit import set_actor
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_PREFIX}/auth/login")
@@ -70,7 +70,7 @@ def get_current_user(
         raise UnauthorizedError("Token da bi thu hoi do doi mat khau, vui long dang nhap lai")
 
     request.state.token_payload = payload
-    # Moi thay doi du lieu trong request nay duoc ghi nhat ky dung ten nguoi nay (services/audit.py).
+    # Moi thay doi trong request duoc ghi nhat ky voi dung actor (modules/m09_audit/services/audit.py).
     set_actor(db, user, request)
     return user
 

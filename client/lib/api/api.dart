@@ -13,8 +13,10 @@ library;
 
 import '../core/api_client.dart';
 import '../modules/m01_auth/controllers/auth_api.dart';
+import '../modules/m02_catalog/controllers/catalog_api.dart';
+import '../modules/m07_notifications/controllers/notifications_api.dart';
+import '../modules/m09_audit/controllers/audit_logs_api.dart';
 import 'attendance_api.dart';
-import 'catalog_api.dart';
 import '../modules/m04_learners/controllers/learners_api.dart';
 import '../modules/m05_faces/controllers/faces_api.dart';
 import 'report_api.dart';
@@ -23,8 +25,10 @@ import 'training_api.dart';
 // Lop API cua mo-dun da chuyen vao modules/mXX_<ten>/controllers/ van duoc export o day,
 // nen trang cu chi can import 'api/api.dart' nhu truoc.
 export '../modules/m01_auth/controllers/auth_api.dart';
+export '../modules/m02_catalog/controllers/catalog_api.dart';
+export '../modules/m07_notifications/controllers/notifications_api.dart';
+export '../modules/m09_audit/controllers/audit_logs_api.dart';
 export 'attendance_api.dart';
-export 'catalog_api.dart';
 export '../modules/m04_learners/controllers/learners_api.dart';
 export '../modules/m05_faces/controllers/faces_api.dart';
 export 'report_api.dart';

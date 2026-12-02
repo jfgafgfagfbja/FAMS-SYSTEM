@@ -1,7 +1,7 @@
 import 'package:fams_app/core/roles.dart';
 import 'package:fams_app/router.dart';
 import 'package:fams_app/widgets/app_shell.dart';
-import 'package:fams_app/widgets/notification_bell.dart';
+import 'package:fams_app/modules/m07_notifications/views/notification_bell.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const allRoles = [

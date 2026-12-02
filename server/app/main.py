@@ -19,7 +19,8 @@ from app.jobs.scheduler import start_background_jobs, stop_background_jobs
 from app.modules.m05_faces.services import antispoof_service
 # Hai module dang ky su kien SQLAlchemy khi duoc import (ghi nhat ky he thong, sinh thong bao
 # cho phu huynh). Import tuong minh o day de khong bao gio bi "rung" mat khi sap xep lai code.
-from app.services import audit, parent_notify  # noqa: F401
+from app.modules.m09_audit.services import audit  # noqa: F401
+from app.modules.m07_notifications.services import parent_notify  # noqa: F401
 
 API_DESCRIPTION = """
 He thong diem danh sinh vien bang nhan dien khuon mat - Truong Dai hoc Kien truc Da Nang.

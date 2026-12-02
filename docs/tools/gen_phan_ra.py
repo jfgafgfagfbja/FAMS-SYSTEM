@@ -123,9 +123,10 @@ def listener_reads(module: str) -> set[str]:
 
 
 # Trinh nghe thong bao doc lien ket phu huynh qua quan he ORM (phan tich tinh khong thay) -> khai bao them.
-LISTENER_READS = {"notifications": (listener_reads("app.services.parent_notify") | {"parents", "parent_students"})
+LISTENER_READS = {"notifications": (listener_reads("app.modules.m07_notifications.services.parent_notify")
+                                   | {"parents", "parent_students"})
                   - {"notifications"},
-                  "audit_logs": listener_reads("app.services.audit") - {"audit_logs"},
+                  "audit_logs": listener_reads("app.modules.m09_audit.services.audit") - {"audit_logs"},
                   "attendance_audits": set()}
 OWNERS = {fid for fid, _l in P.REDIRECT.values()} | {fid for fid, _l in P.REDIRECT_BY_SOURCE.values()}
 
@@ -969,11 +970,23 @@ JUNIT = FI._load_junit(ROOT / "server" / "junit.xml")
 FLUTTER = FI._load_flutter(ROOT / "client" / "flutter_results.json")
 E2E = json.loads((TOOLS / "e2e_results.json").read_text(encoding="utf-8")) if (TOOLS / "e2e_results.json").exists() else {}
 TEST_LINE = {}
-for py in (ROOT / "server" / "tests").glob("test_*.py"):
+# Ten tep test -> duong dan tuong doi trong server/tests/ (test da chuyen vao thu muc mo-dun, vd
+# "test_auth.py" -> "m01_auth/test_auth.py"), de bang chung ghi kieu nao cung ra dung lien ket.
+TEST_PATH = {}
+_TESTS = ROOT / "server" / "tests"
+for py in sorted(_TESTS.rglob("test_*.py")):
+    rel = py.relative_to(_TESTS).as_posix()
+    TEST_PATH.setdefault(py.name, rel)
     for i, line in enumerate(py.read_text(encoding="utf-8").splitlines(), 1):
         m = re.match(r"(?:async\s+)?def (test_\w+)\(", line)
         if m:
             TEST_LINE[f"{py.name}::{m.group(1)}"] = i
+            TEST_LINE[f"{rel}::{m.group(1)}"] = i
+
+
+def test_file(name: str) -> str:
+    """'test_auth.py' hoac 'm01_auth/test_auth.py' -> duong dan that trong server/tests/."""
+    return name if "/" in name else TEST_PATH.get(name, name)
 
 
 def gh_link(file: str, line: int | None = None) -> str:
@@ -995,12 +1008,12 @@ def test_items(leaf) -> list[dict]:
                           "href": gh_link("docs/TEST_REPORT.md"), "origin": origin})
         elif "::" in name:
             line = TEST_LINE.get(name)
-            items.append({"name": name, "status": JUNIT.get(name, "?"), "href": gh_link(f"server/tests/{name.split('::')[0]}", line),
-                          "origin": origin})
+            items.append({"name": name, "status": JUNIT.get(name, "?"),
+                          "href": gh_link(f"server/tests/{test_file(name.split('::')[0])}", line), "origin": origin})
         else:
             sts = [v for k, v in JUNIT.items() if k.startswith(name + "::")]
             items.append({"name": name + f" (cả tệp, {len(sts)} test)", "status": "failed" if "failed" in sts else ("passed" if sts else "?"),
-                          "href": gh_link(f"server/tests/{name}"), "origin": origin})
+                          "href": gh_link(f"server/tests/{test_file(name)}"), "origin": origin})
     for ev in FEATS[leaf["fid"]]["evidence"]:
         add(ev, "danh mục")
     traced = []
