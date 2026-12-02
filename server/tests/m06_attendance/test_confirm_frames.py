@@ -103,7 +103,7 @@ def test_confirm_counts_cleared_on_close(client, seed, monkeypatch):
     monkeypatch.setattr(face_service, "recognize_frame", _fake_recognize(seed["sv1_id"]))
 
     _send_frame(client, session_id, token)
-    from app.services.session_service import _confirm_counts
+    from app.modules.m06_attendance.services.session_service import _confirm_counts
     assert _confirm_counts.get(session_id) == {seed["sv1_id"]: 1}
 
     client.patch(f"/sessions/{session_id}/close", headers=auth_headers(token))

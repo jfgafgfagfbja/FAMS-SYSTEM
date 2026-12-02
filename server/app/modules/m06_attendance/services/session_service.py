@@ -11,11 +11,11 @@ from app.core.authz import ensure_class_access, ensure_class_view, filter_classe
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
-from app.repositories import (class_repository, leave_repository, schedule_repository, session_repository,
-                              student_repository)
+from app.repositories import class_repository, schedule_repository, student_repository
+from app.modules.m06_attendance.repositories import leave_repository, session_repository
 from app.services import user_notify
 from app.services.attendance_stats import compute_class_attendance_stats
-from app.services.geo_service import resolve_geofence
+from app.modules.m06_attendance.services.geo_service import resolve_geofence
 from app.services.mappers import room_label
 
 logger = logging.getLogger(__name__)

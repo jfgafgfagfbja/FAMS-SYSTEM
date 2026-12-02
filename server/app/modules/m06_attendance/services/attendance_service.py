@@ -17,10 +17,12 @@ from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
 from app.db.models import ROLE_AFFAIRS, ROLE_FACULTY_LEADER
-from app.repositories import class_repository, session_repository, student_repository
+from app.repositories import class_repository, student_repository
+from app.modules.m06_attendance.repositories import session_repository
 from app.services import face_service
-from app.services.geo_service import check_checkin_location, resolve_geofence
-from app.services.session_service import _confirm_counts, ensure_accepting_checkins, get_or_404
+from app.modules.m06_attendance.services.geo_service import check_checkin_location, resolve_geofence
+from app.modules.m06_attendance.services.session_service import (
+    _confirm_counts, ensure_accepting_checkins, get_or_404)
 
 ALLOWED_EDIT_STATUSES = ("present", "late", "absent", "excused")
 # Phe duyet co phep: P.CTSV toan truong, Lanh dao Khoa trong Khoa minh (Van phong Khoa nhap

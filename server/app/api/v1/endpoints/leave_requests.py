@@ -6,7 +6,7 @@ from app.api.deps import DbSession, require_roles
 from app.core.authz import LEAVE_REVIEWERS, LEAVE_VIEWERS
 from app.db import models
 from app.db.models import ROLE_STUDENT
-from app.services import leave_service
+from app.modules.m06_attendance.services import leave_service
 
 router = APIRouter(prefix="/leave-requests", tags=["leave"])
 StudentOnly = Depends(require_roles(ROLE_STUDENT))

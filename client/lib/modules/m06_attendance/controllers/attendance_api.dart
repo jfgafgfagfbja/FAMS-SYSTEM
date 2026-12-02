@@ -1,7 +1,7 @@
 /// PH6: phien diem danh va ghi nhan diem danh.
 library;
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 class SessionsApi {
   const SessionsApi(this._c);

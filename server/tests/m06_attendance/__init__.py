@@ -1,0 +1,1 @@
+"""Tests for the MOD-06 attendance module."""

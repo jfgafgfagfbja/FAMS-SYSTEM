@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.core.security import hash_password
 from app.db import models
 from app.services import face_service
-from app.services.geo_service import haversine_m
+from app.modules.m06_attendance.services.geo_service import haversine_m
 from tests.conftest import auth_headers, login
 
 CAMPUS = (16.0320, 108.2210)

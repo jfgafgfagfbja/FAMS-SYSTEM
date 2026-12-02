@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../core/formatters.dart';
-import '../../core/theme.dart';
-import '../../models/models.dart';
-import '../../widgets/camera_capture.dart';
-import '../../widgets/common.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../../core/formatters.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import '../../../widgets/camera_capture.dart';
+import '../../../widgets/common.dart';
+import '../../../api/api.dart';
 
 /// SV tu chup selfie diem danh: xin vi tri (co the tu choi), chup, gui len backend -
 /// backend chi so khop voi khuon mat cua CHINH SV dang dang nhap.

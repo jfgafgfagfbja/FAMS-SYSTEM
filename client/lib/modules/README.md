@@ -15,7 +15,7 @@ mXX_<ten>/
 | `m10_shell/` – Khung giao diện chung | TV1 @jfgafgfagfbja | ✅ `views/home_page.dart` (khung: `lib/core/`, `lib/widgets/`, `router.dart`, `app.dart`) |
 | `m02_catalog/`, `m07_notifications/`, `m09_audit/` | TV2 @nguyenthai9351-code | chưa – `lib/features/admin/` (units, staff, locations, rooms, audit_logs), `lib/features/parent/notifications_page`, `lib/widgets/notification_bell` |
 | `m04_learners/`, `m05_faces/` | TV3 @YNCoder205 | chưa – `lib/features/admin/`, `lib/features/student/`, `lib/features/parent/children_page`, `lib/widgets/` (consent_form, camera_capture) |
-| `m06_attendance/` | TV4 @vuong557 | chưa – `lib/features/lecturer/`, `lib/features/student/self_checkin_page`, `lib/features/leave/`, `lib/widgets/` (attendance_views, evidence_image) |
+| `m06_attendance/` | TV4 @vuong557 | ✅ `controllers/attendance_api.dart`, `views/` (attendance, self-check-in, leave requests, shared attendance/evidence widgets) |
 | `m03_training/`, `m08_reports/` | TV5 @dphu05 | chưa – `lib/features/admin/` (lecturers, classes, class_detail, schedules), `lib/features/schedule/`, `lib/features/lecturer/reports_page`, `lib/features/office/`, `lib/features/student/my_attendance_page`, `lib/features/parent/child_attendance_page` |
 
 Phân công chia lại ngày 26/11/2026. Danh sách tệp cụ thể của từng người: `docs/nhom/KE_HOACH_NHIEM_VU_MVC_CLOUD.md`

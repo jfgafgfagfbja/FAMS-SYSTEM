@@ -14,7 +14,8 @@ import logging
 
 from app.core.config import settings
 from app.db.database import SessionLocal
-from app.services import email_service, evidence_cleanup, parent_notify, session_service
+from app.services import email_service, parent_notify
+from app.modules.m06_attendance.services import evidence_cleanup, session_service
 
 logger = logging.getLogger(__name__)
 

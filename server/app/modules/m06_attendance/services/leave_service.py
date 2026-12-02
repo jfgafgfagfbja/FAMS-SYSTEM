@@ -16,8 +16,8 @@ from app.core.authz import can_review_leave, filter_leave_requests
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
-from app.repositories import (class_repository, leave_repository, schedule_repository, session_repository,
-                              student_repository)
+from app.repositories import class_repository, schedule_repository, student_repository
+from app.modules.m06_attendance.repositories import leave_repository, session_repository
 from app.services import user_notify
 from app.services.mappers import room_label
 

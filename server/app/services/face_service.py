@@ -5,17 +5,22 @@ Recognition: frame -> detect nhieu mat -> embedding -> so khop voi SV trong lop.
 
 Dung InsightFace buffalo_l (SCRFD detector + ArcFace). Chay CPU qua ONNX Runtime.
 """
+from __future__ import annotations
+
 import os
 import uuid
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
-from insightface.app import FaceAnalysis
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db import models
 from app.services import antispoof_service
+
+if TYPE_CHECKING:
+    from insightface.app import FaceAnalysis
 
 MIN_FACE_SIZE = 112          # pixel, mat nho hon -> tu choi
 MIN_BRIGHTNESS = 40          # do sang trung binh toi thieu
@@ -28,6 +33,8 @@ def get_engine() -> FaceAnalysis:
     """Lazy-load model (lan dau tai ~300MB)."""
     global _engine
     if _engine is None:
+        from insightface.app import FaceAnalysis
+
         _engine = FaceAnalysis(name="buffalo_l", providers=["CPUExecutionProvider"])
         _engine.prepare(ctx_id=0, det_size=(640, 640))
     return _engine

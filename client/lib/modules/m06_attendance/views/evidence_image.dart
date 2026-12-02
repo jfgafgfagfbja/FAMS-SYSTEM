@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 /// Anh bang chung/anh doi chieu (URL co chu ky tu API). Cham de phong to.
 class EvidenceImage extends StatelessWidget {

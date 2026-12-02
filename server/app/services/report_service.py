@@ -17,7 +17,8 @@ from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
 from app.db.models import FACULTY_ROLES, ROLE_STUDENT
 from app.repositories import (class_repository, lecturer_repository, report_repository,
-                              session_repository, student_repository, unit_repository)
+                              student_repository, unit_repository)
+from app.modules.m06_attendance.repositories import session_repository
 from app.services import audit
 from app.services.attendance_stats import STATUSES, compute_class_attendance_stats
 

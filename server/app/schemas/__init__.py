@@ -8,8 +8,8 @@ from app.schemas.schedules import *  # noqa: F401,F403
 from app.schemas.students import *  # noqa: F401,F403
 from app.schemas.parents import *  # noqa: F401,F403
 from app.schemas.faces import *  # noqa: F401,F403
-from app.schemas.attendance import *  # noqa: F401,F403
-from app.schemas.leaves import *  # noqa: F401,F403
+from app.modules.m06_attendance.schemas.attendance import *  # noqa: F401,F403
+from app.modules.m06_attendance.schemas.leaves import *  # noqa: F401,F403
 from app.schemas.reports import *  # noqa: F401,F403
 from app.schemas.notifications import *  # noqa: F401,F403
 from app.schemas.audit_logs import *  # noqa: F401,F403

@@ -6,7 +6,7 @@ import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
-import '../../widgets/evidence_image.dart';
+import '../../modules/m06_attendance/views/evidence_image.dart';
 import '../../api/api.dart';
 
 /// Duyet anh khuon mat SV dang ky: doi chieu anh (luu tam), canh bao trung SV khac.
