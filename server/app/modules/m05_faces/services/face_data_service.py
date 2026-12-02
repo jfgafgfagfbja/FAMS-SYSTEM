@@ -21,7 +21,7 @@ from app.db.models import ROLE_LECTURER, ROLE_STUDENT
 from app.modules.m04_learners.repositories import student_repository
 from app.modules.m05_faces.repositories import face_repository
 from app.modules.m05_faces.services import face_service
-from app.services import user_notify
+from app.modules.m07_notifications.services import user_notify
 from app.modules.m04_learners.services.consent_service import withdraw_consent
 
 
