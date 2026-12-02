@@ -1,7 +1,14 @@
 """Chuyen Student ORM sang schema API."""
 from app import schemas
 from app.db import models
-from app.services.mappers import face_status_of
+
+
+def face_status_of(student: models.Student) -> str:
+    statuses = {embedding.status for embedding in student.embeddings}
+    for status in ("approved", "pending", "rejected"):
+        if status in statuses:
+            return status
+    return "none"
 
 
 def student_out(s: models.Student, out_cls=schemas.StudentOut, **extra):
