@@ -40,6 +40,7 @@ services:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
       DATABASE_URL: postgresql://${POSTGRES_USER:-fams_system}:${POSTGRES_PASSWORD:-fams_system_dev}@db:5432/${POSTGRES_DB:-fams_system}
       SECRET_KEY: ${SECRET_KEY:-change-me-in-prod}
+      FACE_MODEL: ${FACE_MODEL:-buffalo_l}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5274}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       SMTP_HOST: ${SMTP_HOST:-}
