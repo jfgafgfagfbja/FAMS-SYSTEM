@@ -2,15 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/formatters.dart';
-import '../../core/theme.dart';
-import '../../models/models.dart';
-import '../../widgets/camera_capture.dart';
-import '../../widgets/common.dart';
-import '../../modules/m04_learners/views/consent_form.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../../modules/m01_auth/controllers/auth_controller.dart';
+import '../../../core/formatters.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import 'camera_capture.dart';
+import '../../../widgets/common.dart';
+import '../../m04_learners/views/consent_form.dart';
+import '../../../api/api.dart';
 
 const _poses = [
   ('front', 'Chụp thẳng', 'Nhìn thẳng vào camera, giữ khuôn mặt trong khung bầu dục.'),
@@ -57,7 +57,7 @@ class _EnrollFacePageState extends State<EnrollFacePage> {
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _withdraw(int studentId) async {
+  Future<void> _withdraw() async {
     final ok = await confirmDialog(
       context,
       title: 'Rút đồng ý sử dụng dữ liệu khuôn mặt?',
@@ -68,8 +68,8 @@ class _EnrollFacePageState extends State<EnrollFacePage> {
       destructive: true,
     );
     if (!ok || !mounted) return;
-    final done = await runAction(context, () => context.read<ApiClient>().students.withdrawConsent(studentId),
-        success: 'Đã rút đồng ý và xóa dữ liệu khuôn mặt');
+    final done = await runAction(context, () => context.read<ApiClient>().faces.deleteMine(),
+        success: 'Đã xóa dữ liệu khuôn mặt của tôi');
     if (done) _load();
   }
 
@@ -92,7 +92,7 @@ class _EnrollFacePageState extends State<EnrollFacePage> {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => _withdraw(me.studentId!),
+            onPressed: _withdraw,
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('Không đồng ý — rút đồng ý và xóa dữ liệu khuôn mặt'),
           ),
@@ -149,10 +149,10 @@ class _EnrollFacePageState extends State<EnrollFacePage> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
-                  onPressed: () => _withdraw(me.studentId!),
+                  onPressed: _withdraw,
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                   icon: const Icon(Icons.no_accounts_outlined),
-                  label: const Text('Rút đồng ý & xóa dữ liệu'),
+                  label: const Text('Xóa dữ liệu khuôn mặt của tôi'),
                 ),
               ),
             ],

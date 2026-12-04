@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.consent import CONSENT_VERSION
 from app.core.media import delete_media
 from app.db import models
-from app.repositories import face_repository
+from app.modules.m05_faces.repositories import face_repository
 
 
 def record_consent(student: models.Student, method: str, recorded_by: str) -> None:

@@ -1,6 +1,5 @@
 from datetime import date, datetime, time
 
-from pgvector.sqlalchemy import Vector
 from sqlalchemy import (Date, DateTime, Float, ForeignKey, Index, String, Text, Time,
                         UniqueConstraint, func)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -23,6 +22,7 @@ from app.modules.m02_catalog.models import (  # noqa: E402,F401
     Unit,
 )
 from app.modules.m04_learners.models import Parent, ParentStudent, Student  # noqa: E402,F401
+from app.modules.m05_faces.models import FaceEmbedding  # noqa: E402,F401
 from app.modules.m07_notifications.models import Notification  # noqa: E402,F401
 from app.modules.m09_audit.models import AuditLog, AttendanceAudit  # noqa: E402,F401
 
@@ -123,35 +123,6 @@ class AttendanceRecord(Base):
 
     session: Mapped[AttendanceSession] = relationship(back_populates="records")
     student: Mapped[Student] = relationship()
-
-
-class FaceEmbedding(Base):
-    __tablename__ = "face_embeddings"
-    # Chi muc HNSW cho tim lang gieng gan nhat theo cosine (migration 3425299cc20d). Khai bao o
-    # day de models khop voi DB: thieu khai bao thi `alembic revision --autogenerate` se de
-    # xuat XOA chi muc nay (nhan dien cham han) va DB test tao bang create_all se thieu no.
-    __table_args__ = (
-        Index("ix_face_embeddings_embedding_hnsw", "embedding", postgresql_using="hnsw",
-              postgresql_ops={"embedding": "vector_cosine_ops"}),
-    )
-    id: Mapped[int] = mapped_column(primary_key=True)
-    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
-    embedding: Mapped[list[float]] = mapped_column(Vector(512))
-    # Anh khuon mat (da cat) luu TAM de can bo doi chieu khi duyet - xoa ngay khi
-    # duyet/tu choi (xem api/faces.py), dung voi dieu khoan dong y cua SV.
-    source_image: Mapped[str] = mapped_column(String(500), default="")
-    status: Mapped[str] = mapped_column(String(10), default="pending")  # pending | approved | rejected
-    reject_reason: Mapped[str] = mapped_column(String(500), default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    # Quy trinh duyet: chi P.CTSV duyet / tu choi (kem ly do khong hop le) -> he thong gui ket
-    # qua cho SV -> SV xac nhan da nhan ket qua (student_ack_at).
-    reviewed_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    student_ack_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-
-    student: Mapped[Student] = relationship(back_populates="embeddings")
-    reviewer: Mapped[User | None] = relationship()
 
 
 class LeaveRequest(Base):

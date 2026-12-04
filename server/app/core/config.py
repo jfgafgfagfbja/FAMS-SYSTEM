@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     ANTISPOOF_ENABLED: bool = True        # bat/tat kiem tra liveness (tat khi may dev yeu)
     ANTISPOOF_THRESHOLD: float = 0.5      # diem "that" toi thieu de coi la mat that
     ANTISPOOF_MODEL_PATH: str = "./models/2.7_80x80_MiniFASNetV2.onnx"
+    FACE_MODEL: str = "buffalo_l"
     CONFIRM_FRAMES: int = 2                # so frame can nhan dien du de ghi attendance record
     # SV tu diem danh (selfie) phai o trong ban kinh dia diem cua lich hoc (hoac dia diem mac
     # dinh). Chua cau hinh dia diem nao -> bo qua doi chieu. GPS do app gui len nen van co the bi
