@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/formatters.dart';
-import '../../core/roles.dart';
-import '../../core/theme.dart';
-import '../../models/models.dart';
-import '../../widgets/attendance_views.dart';
-import '../../widgets/common.dart';
-import '../../widgets/pickers.dart';
+import '../../../core/api_client.dart';
+import '../../../modules/m01_auth/controllers/auth_controller.dart';
+import '../../../core/formatters.dart';
+import '../../../core/roles.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import '../../../widgets/attendance_views.dart';
+import '../../../widgets/common.dart';
+import '../../../widgets/pickers.dart';
 import 'students_page.dart';
-import '../../api/api.dart';
+import '../../../api/api.dart';
 
 /// Ho so + chuyen can chi tiet 1 SV cho can bo; P.CTSV/Khoa/admin duyet co phep tai day.
 class StudentDetailPage extends StatefulWidget {

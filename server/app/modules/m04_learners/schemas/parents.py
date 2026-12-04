@@ -2,7 +2,7 @@
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 from app.modules.m01_auth.schemas import MeClassBrief
-from app.schemas.students import StudentOut
+from app.modules.m04_learners.schemas.students import StudentOut
 
 __all__ = ["ParentCreate", "ParentUpdate", "ParentOut", "ParentLinkChild", "ParentChildOut", "ParentPreferencesOut", "ParentPreferencesUpdate"]
 

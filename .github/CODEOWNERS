@@ -22,9 +22,9 @@
 /client/lib/modules/m09_audit/         @nguyenthai9351-code
 
 # MOD-04 Người học, MOD-05 Khuôn mặt – TV3 (@YNCoder205): bỏ dấu # trong PR đầu tiên
-# /server/app/modules/m04_learners/      @YNCoder205
+/server/app/modules/m04_learners/      @YNCoder205
 # /server/app/modules/m05_faces/         @YNCoder205
-# /client/lib/modules/m04_learners/      @YNCoder205
+/client/lib/modules/m04_learners/      @YNCoder205
 # /client/lib/modules/m05_faces/         @YNCoder205
 
 # MOD-06 Điểm danh, đơn xin phép – TV4 (@vuong557): bỏ dấu # trong PR đầu tiên

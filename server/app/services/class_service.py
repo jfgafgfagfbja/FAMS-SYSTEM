@@ -12,7 +12,8 @@ from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.db import models
 from app.repositories import class_repository, lecturer_repository, student_repository
 from app.repositories.base import Page
-from app.services.mappers import class_out, student_out
+from app.services.mappers import class_out
+from app.modules.m04_learners.services.mappers import student_out
 
 
 def get_or_404(db: Session, class_id: int) -> models.Class:

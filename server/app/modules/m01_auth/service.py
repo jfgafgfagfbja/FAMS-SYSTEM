@@ -22,7 +22,7 @@ from app.repositories import class_repository, lecturer_repository, student_repo
 from app.modules.m02_catalog.repositories import staff_repository
 from app.modules.m09_audit.services import audit
 from app.modules.m07_notifications.services import email_service
-from app.services.mappers import face_status_of
+from app.modules.m04_learners.services.mappers import face_status_of
 
 logger = logging.getLogger(__name__)
 

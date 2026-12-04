@@ -4,8 +4,8 @@ from app.modules.m02_catalog.schemas import *  # noqa: F401,F403
 from app.schemas.lecturers import *  # noqa: F401,F403
 from app.schemas.classes import *  # noqa: F401,F403
 from app.schemas.schedules import *  # noqa: F401,F403
-from app.schemas.students import *  # noqa: F401,F403
-from app.schemas.parents import *  # noqa: F401,F403
+from app.modules.m04_learners.schemas.students import *  # noqa: F401,F403
+from app.modules.m04_learners.schemas.parents import *  # noqa: F401,F403
 from app.schemas.faces import *  # noqa: F401,F403
 from app.schemas.attendance import *  # noqa: F401,F403
 from app.schemas.leaves import *  # noqa: F401,F403

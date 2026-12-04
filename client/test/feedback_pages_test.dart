@@ -6,7 +6,7 @@ import 'package:fams_app/core/token_storage.dart';
 import 'package:fams_app/modules/m09_audit/views/audit_logs_page.dart';
 import 'package:fams_app/modules/m01_auth/views/account_page.dart';
 import 'package:fams_app/models/models.dart';
-import 'package:fams_app/widgets/consent_form.dart';
+import 'package:fams_app/modules/m04_learners/views/consent_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

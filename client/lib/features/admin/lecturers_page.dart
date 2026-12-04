@@ -9,7 +9,7 @@ import '../../widgets/common.dart';
 import '../../widgets/form_dialog.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/pickers.dart';
-import 'students_page.dart';
+import '../../modules/m04_learners/views/students_page.dart';
 import '../../api/api.dart';
 
 class LecturersPage extends StatefulWidget {

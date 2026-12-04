@@ -17,7 +17,8 @@ import '../modules/m02_catalog/controllers/catalog_api.dart';
 import '../modules/m07_notifications/controllers/notifications_api.dart';
 import '../modules/m09_audit/controllers/audit_logs_api.dart';
 import 'attendance_api.dart';
-import 'people_api.dart';
+import '../modules/m04_learners/controllers/learners_api.dart';
+import 'people_api.dart' show FacesApi;
 import 'report_api.dart';
 import 'training_api.dart';
 
@@ -28,7 +29,8 @@ export '../modules/m02_catalog/controllers/catalog_api.dart';
 export '../modules/m07_notifications/controllers/notifications_api.dart';
 export '../modules/m09_audit/controllers/audit_logs_api.dart';
 export 'attendance_api.dart';
-export 'people_api.dart';
+export '../modules/m04_learners/controllers/learners_api.dart';
+export 'people_api.dart' show FacesApi;
 export 'report_api.dart';
 export 'training_api.dart';
 
