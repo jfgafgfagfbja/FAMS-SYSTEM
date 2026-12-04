@@ -323,9 +323,12 @@ Students nếu cả nhóm có email sinh viên.
 | 01/12/2026 | Hoàn thành mã MOD-02, MOD-07, MOD-09; README, CODEOWNERS và lọc phòng theo tòa nhà; đưa các thay đổi vào [PR #8](https://github.com/jfgafgfagfbja/FAMS-SYSTEM/pull/8), commit `9a8ee6f` | TV2 | ✅ CI server, client và stack-smoke đều đạt; PR chờ chủ sở hữu repo review/gộp, issue #2 chưa đóng |
 | 02/12/2026 | Review PR #8 (yêu cầu sửa README MOD-02, export API client); TV2 sửa, TV1 approve và **gộp PR #8** (`40196e0`); mở lại issue #2 (chờ TV2 kiểm tra trên cloud) | TV1, TV2 | ✅ |
 | 02/12/2026 | Sinh lại tài liệu sau PR #8; công cụ tài liệu nhận test trong thư mục mô-đun (`tests/mXX_<ten>/`: trạng thái JUnit, số dòng, liên kết); sửa 4 liên kết cũ trỏ tới tệp MOD-01 đã chuyển | TV1 | ✅ 277 test server; 134/134 chức năng ✅; 44/44 sơ đồ cân bằng; 165/165 liên kết tới code đúng tệp; 0/1750 liên kết hỏng |
-| — | MOD-04, MOD-05 | TV3 | đã đẩy nhánh, chưa mở PR |
-| — | MOD-06 | TV4 | chưa |
-| — | MOD-03, MOD-08 | TV5 | PR #6, #7 chờ sửa + rebase sau #8 |
+| 04/12/2026 | Review PR #9, #10, #11; approve và **gộp PR #10** (MOD-04, `6d98db1`); đổi nhánh gốc PR #11 (MOD-05) sang `main`; yêu cầu sửa PR #9 (controller MOD-06 chưa vào mô-đun, sửa nhầm tệp MOD-05, xung đột 7 tệp); nhắc TV5 rebase #6, #7 | TV1 | ✅ |
+| 04/12/2026 | Công cụ truy vết nhận controller / repository trong thư mục con của mô-đun (`controllers/`, `api/v1/endpoints/`, `repositories/`); sinh lại tài liệu sau PR #10 | TV1 | ✅ 277 test server; 134/134 chức năng ✅; 102/102 route có controller ở gốc; 167/167 liên kết tới code đúng tệp; 0/1750 liên kết hỏng |
+| — | MOD-04 | TV3 | ✅ đã gộp (PR #10) |
+| — | MOD-05 | TV3 | PR #11: chờ commit bổ sung README để chạy CI |
+| — | MOD-06 | TV4 | PR #9: chờ sửa + rebase |
+| — | MOD-03, MOD-08 | TV5 | PR #6, #7: chờ sửa + rebase |
 
 ## Nguồn tham khảo (tra ngày 25/11/2026)
 

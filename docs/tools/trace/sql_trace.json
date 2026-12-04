@@ -586,7 +586,7 @@
   "tests": [
    "tests/m01_auth/test_change_password.py::test_current_session_continues_other_sessions_revoked",
    "tests/m01_auth/test_tokens_and_media.py::test_student_views_and_deletes_own_face_data",
-   "tests/test_consent.py::test_self_consent_records_version_and_method",
+   "tests/m04_learners/test_consent.py::test_self_consent_records_version_and_method",
    "tests/test_infrastructure.py::test_error_format_unauthorized",
    "tests/test_unit_roles.py::test_me_returns_unit_for_staff"
   ],
@@ -1928,7 +1928,7 @@
    200
   ],
   "tests": [
-   "tests/test_consent.py::test_policy_text_comes_from_server_with_version"
+   "tests/m04_learners/test_consent.py::test_policy_text_comes_from_server_with_version"
   ],
   "ok_auth": {
    "R": [
@@ -1958,8 +1958,8 @@
    "tests/m01_auth/test_password_reset.py::test_reset_password_revokes_previously_issued_tokens",
    "tests/m01_auth/test_tokens_and_media.py::test_refresh_rotates_and_old_token_reuse_revokes_all",
    "tests/m01_auth/test_tokens_and_media.py::test_student_views_and_deletes_own_face_data",
-   "tests/test_consent.py::test_self_consent_records_version_and_method",
-   "tests/test_consent.py::test_student_can_consent_for_self"
+   "tests/m04_learners/test_consent.py::test_self_consent_records_version_and_method",
+   "tests/m04_learners/test_consent.py::test_student_can_consent_for_self"
   ],
   "ok_auth": {
    "R": [
@@ -2039,7 +2039,7 @@
   ],
   "tests": [
    "tests/m01_auth/test_tokens_and_media.py::test_face_enrolled_only_counts_approved",
-   "tests/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
+   "tests/m04_learners/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
    "tests/test_flow_fixes.py::test_delete_parent_with_linked_child",
    "tests/test_unit_roles.py::test_faculty_office_sees_only_own_faculty"
   ],
@@ -2055,7 +2055,8 @@
    "R": [
     "revoked_tokens",
     "staff",
-    "students"
+    "students",
+    "users"
    ],
    "W": []
   }
@@ -2504,18 +2505,18 @@
    ],
    "W": []
   },
+  "ok_audit": {
+   "R": [
+    "lecturers"
+   ],
+   "W": []
+  },
   "ok_auth": {
    "R": [
     "classes",
     "lecturers",
     "revoked_tokens",
     "schedules"
-   ],
-   "W": []
-  },
-  "ok_audit": {
-   "R": [
-    "lecturers"
    ],
    "W": []
   }
@@ -2755,21 +2756,21 @@
    "tests/test_session_lifecycle.py::test_full_session_lifecycle_manual_then_absent",
    "tests/test_week_schedule.py::test_week_schedule_lecturer_sees_present_count_after_close"
   ],
+  "ok_auth": {
+   "R": [
+    "classes",
+    "lecturers",
+    "revoked_tokens",
+    "users"
+   ],
+   "W": []
+  },
   "ok_notify": {
    "R": [
     "classes",
     "parent_students",
     "parents",
     "students",
-    "users"
-   ],
-   "W": []
-  },
-  "ok_auth": {
-   "R": [
-    "classes",
-    "lecturers",
-    "revoked_tokens",
     "users"
    ],
    "W": []
@@ -2843,17 +2844,6 @@
    ],
    "W": []
   },
-  "ok_notify": {
-   "R": [
-    "classes",
-    "notifications",
-    "parent_students",
-    "parents",
-    "students",
-    "users"
-   ],
-   "W": []
-  },
   "ok_auth": {
    "R": [
     "classes",
@@ -2861,6 +2851,17 @@
     "revoked_tokens",
     "schedules",
     "staff",
+    "students",
+    "users"
+   ],
+   "W": []
+  },
+  "ok_notify": {
+   "R": [
+    "classes",
+    "notifications",
+    "parent_students",
+    "parents",
     "students",
     "users"
    ],
@@ -3130,6 +3131,17 @@
    "tests/m02_catalog/test_rooms.py::test_schedule_takes_room_name",
    "tests/m02_catalog/test_rooms.py::test_session_detail_shows_room_name",
    "tests/m02_catalog/test_rooms.py::test_students_cannot_manage_rooms",
+   "tests/m04_learners/test_consent.py::test_consent_requires_ticking_and_current_version",
+   "tests/m04_learners/test_consent.py::test_enroll_blocked_without_consent",
+   "tests/m04_learners/test_consent.py::test_lecturer_can_enroll_after_consent",
+   "tests/m04_learners/test_consent.py::test_policy_text_comes_from_server_with_version",
+   "tests/m04_learners/test_consent.py::test_self_checkin_refused_without_consent",
+   "tests/m04_learners/test_consent.py::test_self_consent_records_version_and_method",
+   "tests/m04_learners/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
+   "tests/m04_learners/test_consent.py::test_student_can_consent_for_self",
+   "tests/m04_learners/test_consent.py::test_student_cannot_consent_for_another_student",
+   "tests/m04_learners/test_consent.py::test_student_cannot_enroll_another_students_face",
+   "tests/m04_learners/test_consent.py::test_withdraw_deletes_all_face_data",
    "tests/m07_notifications/test_parent_notifications.py::test_cannot_touch_someone_elses_notification",
    "tests/m07_notifications/test_parent_notifications.py::test_checkin_notifies_parent",
    "tests/m07_notifications/test_parent_notifications.py::test_closing_session_notifies_absence",
@@ -3192,17 +3204,6 @@
    "tests/test_confirm_frames.py::test_confirm_counts_are_isolated_per_session",
    "tests/test_confirm_frames.py::test_confirm_counts_cleared_on_close",
    "tests/test_confirm_frames.py::test_reaching_threshold_creates_exactly_one_record",
-   "tests/test_consent.py::test_consent_requires_ticking_and_current_version",
-   "tests/test_consent.py::test_enroll_blocked_without_consent",
-   "tests/test_consent.py::test_lecturer_can_enroll_after_consent",
-   "tests/test_consent.py::test_policy_text_comes_from_server_with_version",
-   "tests/test_consent.py::test_self_checkin_refused_without_consent",
-   "tests/test_consent.py::test_self_consent_records_version_and_method",
-   "tests/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
-   "tests/test_consent.py::test_student_can_consent_for_self",
-   "tests/test_consent.py::test_student_cannot_consent_for_another_student",
-   "tests/test_consent.py::test_student_cannot_enroll_another_students_face",
-   "tests/test_consent.py::test_withdraw_deletes_all_face_data",
    "tests/test_coverage_gaps.py::test_delete_unused_room",
    "tests/test_coverage_gaps.py::test_get_class_detail_and_delete_empty_class",
    "tests/test_coverage_gaps.py::test_list_and_delete_staff",
@@ -3646,9 +3647,9 @@
    "tests/m01_auth/test_tokens_and_media.py::test_face_enrolled_only_counts_approved",
    "tests/m01_auth/test_tokens_and_media.py::test_review_image_saved_then_deleted_on_approve",
    "tests/m01_auth/test_tokens_and_media.py::test_student_views_and_deletes_own_face_data",
-   "tests/test_consent.py::test_enroll_blocked_without_consent",
-   "tests/test_consent.py::test_lecturer_can_enroll_after_consent",
-   "tests/test_consent.py::test_student_cannot_enroll_another_students_face",
+   "tests/m04_learners/test_consent.py::test_enroll_blocked_without_consent",
+   "tests/m04_learners/test_consent.py::test_lecturer_can_enroll_after_consent",
+   "tests/m04_learners/test_consent.py::test_student_cannot_enroll_another_students_face",
    "tests/test_flow_fixes.py::test_lecturer_cannot_enroll_face_for_student_outside_classes"
   ],
   "ok_auth": {
@@ -4106,6 +4107,7 @@
    "tests/m02_catalog/test_rooms.py::test_checkin_far_from_room_rejected",
    "tests/m02_catalog/test_rooms.py::test_checkin_uses_room_coordinates",
    "tests/m02_catalog/test_rooms.py::test_session_detail_shows_room_name",
+   "tests/m04_learners/test_consent.py::test_self_checkin_refused_without_consent",
    "tests/m07_notifications/test_parent_notifications.py::test_cannot_touch_someone_elses_notification",
    "tests/m07_notifications/test_parent_notifications.py::test_checkin_notifies_parent",
    "tests/m07_notifications/test_parent_notifications.py::test_closing_session_notifies_absence",
@@ -4130,7 +4132,6 @@
    "tests/test_confirm_frames.py::test_confirm_counts_are_isolated_per_session",
    "tests/test_confirm_frames.py::test_confirm_counts_cleared_on_close",
    "tests/test_confirm_frames.py::test_reaching_threshold_creates_exactly_one_record",
-   "tests/test_consent.py::test_self_checkin_refused_without_consent",
    "tests/test_flow_fixes.py::test_checkin_rejected_after_deadline",
    "tests/test_flow_fixes.py::test_close_session_twice_rejected",
    "tests/test_flow_fixes.py::test_lecturer_session_list_scoped_to_own_classes",
@@ -4183,19 +4184,19 @@
    "tests/test_week_schedule.py::test_week_schedule_lecturer_sees_present_count_after_close",
    "tests/test_week_schedule.py::test_week_schedule_student_sees_own_class_and_manual_status"
   ],
+  "ok_audit": {
+   "R": [
+    "classes",
+    "lecturers"
+   ],
+   "W": []
+  },
   "ok_auth": {
    "R": [
     "classes",
     "lecturers",
     "revoked_tokens",
     "users"
-   ],
-   "W": []
-  },
-  "ok_audit": {
-   "R": [
-    "classes",
-    "lecturers"
    ],
    "W": []
   },
@@ -4262,18 +4263,18 @@
    ],
    "W": []
   },
-  "ok_notify": {
-   "R": [
-    "parent_students"
-   ],
-   "W": []
-  },
   "ok_auth": {
    "R": [
     "classes",
     "lecturers",
     "revoked_tokens",
     "users"
+   ],
+   "W": []
+  },
+  "ok_notify": {
+   "R": [
+    "parent_students"
    ],
    "W": []
   }
@@ -4368,6 +4369,7 @@
   "tests": [
    "tests/m02_catalog/test_rooms.py::test_checkin_far_from_room_rejected",
    "tests/m02_catalog/test_rooms.py::test_checkin_uses_room_coordinates",
+   "tests/m04_learners/test_consent.py::test_self_checkin_refused_without_consent",
    "tests/m07_notifications/test_parent_notifications.py::test_cannot_touch_someone_elses_notification",
    "tests/m07_notifications/test_parent_notifications.py::test_checkin_notifies_parent",
    "tests/m07_notifications/test_parent_notifications.py::test_email_skipped_when_smtp_not_configured",
@@ -4381,7 +4383,6 @@
    "tests/m07_notifications/test_parent_notifications.py::test_smtp_down_does_not_lose_mail",
    "tests/m07_notifications/test_parent_notifications.py::test_student_without_parent_is_fine",
    "tests/m09_audit/test_audit_log.py::test_normal_checkin_not_logged_but_edits_are",
-   "tests/test_consent.py::test_self_checkin_refused_without_consent",
    "tests/test_flow_fixes.py::test_checkin_rejected_after_deadline",
    "tests/test_location_checkin.py::test_accuracy_counts_in_student_favor",
    "tests/test_location_checkin.py::test_check_can_be_disabled",
@@ -4533,15 +4534,15 @@
    "tests/m01_auth/test_tokens_and_media.py::test_face_enrolled_only_counts_approved",
    "tests/m01_auth/test_tokens_and_media.py::test_review_image_saved_then_deleted_on_approve",
    "tests/m01_auth/test_tokens_and_media.py::test_student_views_and_deletes_own_face_data",
+   "tests/m04_learners/test_consent.py::test_consent_requires_ticking_and_current_version",
+   "tests/m04_learners/test_consent.py::test_lecturer_can_enroll_after_consent",
+   "tests/m04_learners/test_consent.py::test_self_consent_records_version_and_method",
+   "tests/m04_learners/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
+   "tests/m04_learners/test_consent.py::test_student_can_consent_for_self",
+   "tests/m04_learners/test_consent.py::test_student_cannot_consent_for_another_student",
+   "tests/m04_learners/test_consent.py::test_student_cannot_enroll_another_students_face",
+   "tests/m04_learners/test_consent.py::test_withdraw_deletes_all_face_data",
    "tests/m09_audit/test_audit_log.py::test_face_approval_and_consent_have_readable_names",
-   "tests/test_consent.py::test_consent_requires_ticking_and_current_version",
-   "tests/test_consent.py::test_lecturer_can_enroll_after_consent",
-   "tests/test_consent.py::test_self_consent_records_version_and_method",
-   "tests/test_consent.py::test_staff_can_only_record_a_signed_paper_form",
-   "tests/test_consent.py::test_student_can_consent_for_self",
-   "tests/test_consent.py::test_student_cannot_consent_for_another_student",
-   "tests/test_consent.py::test_student_cannot_enroll_another_students_face",
-   "tests/test_consent.py::test_withdraw_deletes_all_face_data",
    "tests/test_flow_fixes.py::test_lecturer_cannot_enroll_face_for_student_outside_classes"
   ],
   "ok_auth": {
@@ -4579,7 +4580,7 @@
    200
   ],
   "tests": [
-   "tests/test_consent.py::test_withdraw_deletes_all_face_data"
+   "tests/m04_learners/test_consent.py::test_withdraw_deletes_all_face_data"
   ],
   "ok_auth": {
    "R": [

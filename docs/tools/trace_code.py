@@ -56,25 +56,31 @@ FOLLOW_PREFIXES = ("app.services", "app.repositories", "app.core.authz", "app.co
 SKIP_FUNCS = {("app.core.security", "get_current_user")}
 
 
-def _module_part(mod: str) -> str:
-    """Ten tep trong thu muc mo-dun (MVC theo mo-dun): 'app.modules.m01_auth.service' -> 'service'."""
-    return mod.rsplit(".", 1)[-1] if mod.startswith("app.modules.") else ""
-
-
-def _module_layer(part: str) -> str:
-    """Lop cua 1 tep trong app/modules/mXX_<ten>/: *controller, *repository, models/schemas (khong
-    theo vet), con lai la nghiep vu - service.py, *_service.py va tep phu tro nhu attendance_stats.py."""
-    if not part or part == "__init__" or part.endswith(("models", "schemas")):
+def _module_layer(mod: str) -> str:
+    """Lop cua 1 tep trong app/modules/mXX_<ten>/. Moi thanh vien to chuc mo-dun hoi khac nhau nen
+    nhan ca 3 kieu:
+      - tep phang:          m01_auth/controller.py, m03_training/class_service.py
+      - thu muc con:        m02_catalog/controllers/units_controller.py, .../services/audit.py
+      - cay giong app/ cu:  m04_learners/api/v1/endpoints/students.py, .../repositories/x.py
+    Controller: ten *controller hoac nam trong controllers/ hay endpoints/; repository: *repository
+    hoac trong repositories/; models/schemas: khong theo vet; con lai la nghiep vu (service)."""
+    if not mod.startswith("app.modules."):
         return ""
-    if part.endswith("controller"):
+    parts = mod.split(".")[3:]  # bo "app", "modules", "mXX_<ten>"
+    if not parts:
+        return ""
+    last, folders = parts[-1], set(parts[:-1])
+    if last == "__init__" or last.endswith(("models", "schemas")) or "schemas" in folders:
+        return ""
+    if last.endswith("controller") or folders & {"controllers", "endpoints"}:
         return "controller"
-    if part.endswith("repository"):
+    if last.endswith("repository") or "repositories" in folders:
         return "repository"
     return "service"
 
 
 def layer_of(mod: str) -> str:
-    mlayer = _module_layer(_module_part(mod))
+    mlayer = _module_layer(mod)
     if mod.startswith("app.api") or mlayer == "controller":
         return "controller"
     if mod.startswith("app.repositories") or mlayer == "repository":
@@ -258,7 +264,7 @@ def analyze(mod: str, func: str) -> dict:
 
 
 def follow(mod: str) -> bool:
-    return mod.startswith(FOLLOW_PREFIXES) or _module_layer(_module_part(mod)) in ("service", "repository")
+    return mod.startswith(FOLLOW_PREFIXES) or _module_layer(mod) in ("service", "repository")
 
 
 def is_controller(mod: str) -> bool:
