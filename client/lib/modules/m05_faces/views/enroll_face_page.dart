@@ -51,6 +51,8 @@ class _EnrollFacePageState extends State<EnrollFacePage> {
         auth.reloadMe(),
       ]);
       _faces = (results[0] as List<dynamic>).map((e) => FaceMine.fromJson(e as Json)).toList();
+      // Chua dong y: giu nguyen cac buoc dang ky, de dong y xong la chuyen thang sang chup.
+      if (auth.me?.consentGiven != true) _wizard = true;
     } catch (e) {
       _error = errorText(e);
     }

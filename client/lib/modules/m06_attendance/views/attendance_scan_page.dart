@@ -50,7 +50,10 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
 
   /// Anh chon tu tep dang hien thay cho camera (null = dang dung camera).
   Uint8List? _photo;
-  bool _flipOverlay = false;
+
+  /// Lat khung theo camera dang dung; null = chua bam nut "Lat khung".
+  bool? _flipChosen;
+  bool get _flipOverlay => _flipChosen ?? _camera.isFront;
   final Set<int> _spoofIds = {};
   final List<String> _recent = [];
   int? _manualPending;
@@ -85,7 +88,6 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
       if (session.isOpen) {
         // Camera lop hoc: mac dinh camera sau (dien thoai/tablet huong ve lop), may ban dung webcam.
         await _camera.start(preferFront: defaultTargetPlatform == TargetPlatform.windows, preset: ResolutionPreset.high);
-        _flipOverlay = _camera.isFront;
         if (mounted) setState(() {});
         _restartTimer();
       }
@@ -293,7 +295,7 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
                   await _camera.switchCamera();
                   if (mounted) {
                     setState(() {
-                      _flipOverlay = _camera.isFront;
+                      _flipChosen = null;
                       _results = const [];
                     });
                   }
@@ -318,7 +320,7 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
             FilterChip(
               label: const Text('Lật khung'),
               selected: _flipOverlay,
-              onSelected: (v) => setState(() => _flipOverlay = v),
+              onSelected: (v) => setState(() => _flipChosen = v),
             ),
           ],
         ),

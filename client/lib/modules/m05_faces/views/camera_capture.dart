@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -6,7 +7,15 @@ import 'package:flutter/material.dart';
 
 /// Khoi tao camera (uu tien camera truoc), xu ly quyen/loi, cho phep doi camera.
 /// Dung chung cho tu diem danh, dang ky khuon mat va quet ca lop.
+///
+/// Mot webcam chi mo duoc MOT lan, ma mo mat vai giay. Vi vay ca ung dung dung chung mot hang doi: lenh
+/// mo / dong chay lan luot, roi trang giua chung thi mo xong se dong ngay, va trang moi lay lai webcam
+/// tu trang cu con dang dong.
 class CameraHandle {
+  static Future<void> _queue = Future.value();
+  static CameraHandle? _holder;
+  static const _openTimeout = Duration(seconds: 20);
+
   CameraController? controller;
   List<CameraDescription> cameras = const [];
   String? error;
@@ -16,6 +25,10 @@ class CameraHandle {
   ResolutionPreset _lastPreset = ResolutionPreset.medium;
   bool _preferFront = true;
   bool _suspended = false;
+  bool _disposed = false;
+
+  /// Man hinh dang dung camera ve lai khi camera mo xong, bi lay mat hoac bao loi.
+  VoidCallback? onChanged;
 
   bool get isReady => controller?.value.isInitialized ?? false;
 
@@ -41,15 +54,48 @@ class CameraHandle {
     }
   }
 
-  Future<void> _open(CameraDescription description, ResolutionPreset preset) async {
+  static Future<void> _exclusive(Future<void> Function() action) {
+    final done = _queue.then((_) => action());
+    _queue = done.then((_) {}, onError: (_) {});
+    return done;
+  }
+
+  Future<void> _open(CameraDescription description, ResolutionPreset preset) => _exclusive(() async {
+        await _holder?._release();
+        if (_disposed) return; // da roi trang trong luc cho den luot
+        final next = CameraController(description, preset, enableAudio: false, imageFormatGroup: ImageFormatGroup.jpeg);
+        try {
+          await next.initialize().timeout(_openTimeout);
+        } on TimeoutException {
+          unawaited(next.dispose()); // dong cung phai cho webcam tra loi - khong de ca hang doi dung theo
+          throw CameraException('timeout', 'Camera không phản hồi');
+        } catch (_) {
+          await next.dispose();
+          rethrow;
+        }
+        if (_disposed) return next.dispose();
+        controller = next;
+        _holder = this;
+        _lastDescription = description;
+        _lastPreset = preset;
+      });
+
+  /// Dong camera dang mo (chi goi ben trong [_exclusive]).
+  Future<void> _release() async {
+    if (_holder == this) _holder = null;
     final old = controller;
     controller = null;
-    await old?.dispose();
-    final next = CameraController(description, preset, enableAudio: false, imageFormatGroup: ImageFormatGroup.jpeg);
-    await next.initialize();
-    controller = next;
-    _lastDescription = description;
-    _lastPreset = preset;
+    if (old == null) return;
+    onChanged?.call(); // bo khung xem truoc truoc khi dong
+    await old.dispose();
+  }
+
+  /// Nut "Thu lai" tren khung camera.
+  Future<void> retry() async {
+    error = null;
+    onChanged?.call();
+    await start(preferFront: _preferFront, preset: _lastPreset);
+    onChanged?.call();
   }
 
   /// Tra camera lai cho he dieu hanh khi app chay nen (neu khong, luc quay lai khung
@@ -57,7 +103,7 @@ class CameraHandle {
   Future<void> suspend() async {
     if (controller == null) return;
     _suspended = true;
-    await dispose();
+    await _exclusive(_release);
   }
 
   /// Mo lai dung camera vua dung truoc khi app chay nen.
@@ -94,7 +140,9 @@ class CameraHandle {
   /// Chup mot anh. Plugin luon ghi anh ra dia (tren Windows la thu muc Pictures cua nguoi dung) nen
   /// doc xong phai xoa - khong de anh khuon mat sinh vien nam lai tren may.
   Future<Uint8List> capture() async {
-    final file = await controller!.takePicture();
+    final active = controller;
+    if (active == null) throw CameraException('closed', 'Camera đã đóng');
+    final file = await active.takePicture();
     try {
       return await file.readAsBytes();
     } finally {
@@ -106,17 +154,18 @@ class CameraHandle {
     }
   }
 
-  Future<void> dispose() async {
-    final old = controller;
-    controller = null;
-    await old?.dispose();
+  /// Roi trang: nha camera, ke ca khi camera con dang mo do.
+  Future<void> dispose() {
+    _disposed = true;
+    onChanged = null;
+    return _exclusive(_release);
   }
 
   static String _describe(CameraException e) => switch (e.code) {
         'CameraAccessDenied' || 'CameraAccessDeniedWithoutPrompt' || 'CameraAccessRestricted' =>
           'Chưa cấp quyền camera. Hãy cho phép ứng dụng dùng camera trong cài đặt rồi thử lại.',
         'cameraNotFound' || 'cameraNotReadable' => 'Camera đang bận hoặc không khả dụng.',
-        _ => 'Lỗi camera: ${e.description ?? e.code}',
+        _ => 'Không mở được camera. Hãy đóng ứng dụng khác đang dùng camera rồi bấm Thử lại.\n(${e.description ?? e.code})',
       };
 }
 
@@ -138,6 +187,9 @@ mixin CameraLifecycleMixin<T extends StatefulWidget> on State<T>, WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    camera.onChanged = () {
+      if (mounted) setState(() {});
+    };
   }
 
   @override
@@ -181,7 +233,7 @@ class CameraPreviewBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = handle.controller;
     if (handle.error != null) {
-      return _Placeholder(icon: Icons.videocam_off_outlined, text: handle.error!);
+      return _Placeholder(icon: Icons.videocam_off_outlined, text: handle.error!, onRetry: handle.retry);
     }
     if (controller == null || !controller.value.isInitialized) {
       return const _Placeholder(icon: Icons.videocam_outlined, text: 'Đang mở camera…', loading: true);
@@ -215,11 +267,12 @@ class CameraPreviewBox extends StatelessWidget {
 }
 
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.icon, required this.text, this.loading = false});
+  const _Placeholder({required this.icon, required this.text, this.loading = false, this.onRetry});
 
   final IconData icon;
   final String text;
   final bool loading;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +287,10 @@ class _Placeholder extends StatelessWidget {
             if (loading) const CircularProgressIndicator(color: Colors.white) else Icon(icon, color: Colors.white70, size: 40),
             const SizedBox(height: 12),
             Text(text, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+            if (onRetry != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Thử lại')),
+            ],
           ],
         ),
       ),
