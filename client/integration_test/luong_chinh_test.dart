@@ -85,6 +85,7 @@ void main() {
     for (final key in [TokenStorage.accessTokenKey, TokenStorage.refreshTokenKey, TokenStorage.serverAddressKey]) {
       await TokenStorage().write(key, null);
     }
+    await TokenStorage().write(TokenStorage.themeModeKey, 'light'); // anh chup nen sang, in bao cao ro hon
     await app.main();
 
     // 1. Dang nhap
@@ -131,5 +132,6 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.widgetWithText(FilledButton, 'Đăng xuất'));
     await waitFor(tester, find.widgetWithText(FilledButton, 'Đăng nhập'));
+    await TokenStorage().write(TokenStorage.themeModeKey, null);
   });
 }
