@@ -161,6 +161,35 @@ def test_busy_port_is_reported_and_stop_frees_it(server):
     other.stop()
 
 
+def test_restart_on_the_same_port_while_clients_are_connected(seed, server, connect):
+    """Dung roi khoi dong lai giua buoi demo: cong cu dung lai duoc ngay, client noi lai bang token."""
+    client = connect()
+    token = client.login("gv1@test.local", "gv123")
+    port = server.port
+    server.stop()
+    server.start()
+    assert server.port == port
+    again = connect()
+    again.ok("KHOI_PHUC_PHIEN", {"access_token": token["access_token"]})
+    assert again.ok("THONG_TIN_TAI_KHOAN")["email"] == "gv1@test.local"
+
+
+def test_connection_events(db_session):
+    events = []
+    srv = SocketServer("127.0.0.1", 0, on_connection=events.append)
+    srv.start()
+    try:
+        browser = socket.create_connection(("127.0.0.1", srv.port), timeout=5)
+        address = "%s:%s" % browser.getsockname()
+        browser.sendall(b"GET / HTTP/1.1\r\n\r\n")
+        assert _wait(lambda: len(events) == 2)
+        browser.close()
+    finally:
+        srv.stop()
+    assert [(e.address, e.opened) for e in events] == [(address, True), (address, False)]
+    assert events[1].reason.startswith("goi tin sai dinh dang")
+
+
 def test_stop_disconnects_clients(server, connect):
     client = connect()
     client.ok("KIEM_TRA_KET_NOI")

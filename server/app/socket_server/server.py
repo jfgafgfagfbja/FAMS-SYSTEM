@@ -72,17 +72,28 @@ class PacketLog:
     response: str
 
 
+@dataclass(frozen=True)
+class ConnectionLog:
+    """Server vua tiep nhan hoac vua dong mot ket noi."""
+    at: datetime
+    address: str
+    email: str
+    opened: bool
+    reason: str = ""
+
+
 class SocketServer:
     """on_change: goi khi danh sach client hoac trang thai thay doi. on_packet: goi sau moi goi tin.
-    Ca hai duoc goi tu luong cua client - ben nhan tu dua ve luong giao dien neu can."""
+    on_connection: goi khi tiep nhan / dong mot ket noi. Tat ca duoc goi tu luong cua client - ben nhan tu dua ve luong giao dien neu can."""
 
     def __init__(self, host: str, port: int, *,
                  session_factory: Callable[[], Session] = SessionLocal,
                  on_change: Callable[[], None] = lambda: None,
-                 on_packet: Callable[[PacketLog], None] = lambda log: None):
+                 on_packet: Callable[[PacketLog], None] = lambda log: None,
+                 on_connection: Callable[[ConnectionLog], None] = lambda log: None):
         self.host, self.port = host, port
         self._session_factory = session_factory
-        self._on_change, self._on_packet = on_change, on_packet
+        self._on_change, self._on_packet, self._on_connection = on_change, on_packet, on_connection
         self._listener: socket.socket | None = None
         self._stopping = threading.Event()
         self._accept_thread: threading.Thread | None = None
@@ -164,6 +175,7 @@ class SocketServer:
                 self._connections[conn.id] = conn
                 self._threads[conn.id] = thread
             logger.info("Client %s da ket noi", conn.address)
+            self._on_connection(ConnectionLog(conn.connected_at, conn.address, "", opened=True))
             self._on_change()
             thread.start()
 
@@ -192,6 +204,7 @@ class SocketServer:
                 self._connections.pop(conn.id, None)
                 self._threads.pop(conn.id, None)
             logger.info("Dong ket noi %s: %s", conn.address, reason)
+            self._on_connection(ConnectionLog(datetime.now(), conn.address, conn.login.email, False, reason))
             self._on_change()
 
     def _wait_readable(self, sock: socket.socket) -> bool:

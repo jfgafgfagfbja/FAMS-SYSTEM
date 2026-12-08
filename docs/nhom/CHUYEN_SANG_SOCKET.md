@@ -54,7 +54,7 @@ Khi có lỗi:  {"ma": 5, "lenh": "DANG_NHAP", "trang_thai": "LOI", "ma_loi": "u
 | 4 | Nhấp đúp `chay_client.bat`. Client ở **máy khác**: bấm *Đổi máy chủ*, nhập `IP:cổng` hiện trên cửa sổ server |
 | 5 | Đăng nhập `gv01@fams.edu.vn` / `gv123` → **Mở phiên** → quét webcam hoặc **Gửi ảnh từ tệp** → **Đóng phiên** |
 
-Chép client sang máy khác: chép cả thư mục `client\build\windows\x64\runner\Release`.
+Demo hai máy (đóng gói client, mở tường lửa, kịch bản, xử lý sự cố): [KICH_BAN_DEMO_LAN.md](KICH_BAN_DEMO_LAN.md).
 
 **Cài đặt lần đầu (để lập trình):**
 
@@ -178,18 +178,20 @@ Dùng đúng tên dưới đây để client và server khớp nhau. ✅ = đã 
   `fastapi`, `uvicorn`, `slowapi`, `httpx` trong `requirements.txt`; `client/web/`, `client/nginx.conf`, `client/Dockerfile`.
 - Xóa nhóm hàm *"chưa chuyển sang socket"* trong `api_client.dart`; đổi tên `ApiClient`, thư mục `lib/api/` cho khỏi nhầm với API web.
 - Chuyển các test cũ còn gọi qua HTTP sang gọi qua socket.
-- **Chưa xử lý:** bản cloud trên Render chỉ nhận HTTP/HTTPS nên không chạy được server socket. Cần hỏi thầy Nhiệm vụ 2 còn
-  áp dụng không trước khi gộp nhánh này vào `main` (gộp vào là bản cloud ngừng hoạt động).
+- **Cách nộp:** nhóm chọn demo trực tiếp bằng hai máy trong cùng mạng LAN (08/12/2026), theo [KICH_BAN_DEMO_LAN.md](KICH_BAN_DEMO_LAN.md).
+  Render chỉ nhận HTTP/HTTPS nên khi gộp nhánh này vào `main`, link cloud cũ sẽ ngừng hoạt động; chỉ gộp khi không còn cần link đó.
 
 ## 7. Đã kiểm tra
 
 | Nội dung | Kết quả |
 |---|---|
-| Test server (34 ca mới đi qua socket TCP thật, 277 ca nghiệp vụ cũ) | 311/311 |
+| Test server (36 ca mới đi qua socket TCP thật, 277 ca nghiệp vụ cũ) | 313/313 |
 | Test client (có server TCP giả trong test: rớt mạng, nối lại, hết phiên, gói bị cắt / dính) | 58/58 |
 | Luồng chính trên **ứng dụng Windows thật + server thật + mô hình nhận diện thật** (`client/integration_test/`) | Đạt |
 | Tiến trình server không nạp thư viện web nào (`fastapi`, `uvicorn`, `starlette`, `http.server`…) | Có test tự động |
 | Trình duyệt gọi vào cổng của server | Server đóng kết nối, không trả lời |
+| Dừng rồi khởi động lại server khi client đang kết nối | Dùng lại được cổng ngay, client khôi phục đăng nhập |
+| Gói `FAMS_Client.zip` giải nén ở chỗ khác, không có Flutter / Visual Studio | Chạy được |
 
 Chưa thử: quét bằng webcam trên client Windows, client và server ở hai máy khác nhau.
 Mật khẩu và ảnh đi trên mạng **chưa mã hóa**; chỉ nên chạy trong mạng LAN tin cậy.

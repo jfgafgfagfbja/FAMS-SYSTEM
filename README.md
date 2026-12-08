@@ -14,7 +14,8 @@ client/  Flutter (Web, Android, iOS) ── HTTPS/JSON /api/v1 ──►  server
 > **Nhánh `tv1/socket-tcp`: client – server bằng socket TCP, không HTTP, không API.** Chạy: mở Docker Desktop → nhấp đúp
 > `chay_server.bat` (cửa sổ server hiện IP, cổng 9999, client đang kết nối, nhật ký gói tin) → `chuan_bi_demo.bat` →
 > `chay_client.bat`. Định dạng gói tin, bảng 102 lệnh, cách chuyển mô-đun và phần việc của từng người:
-> [docs/nhom/CHUYEN_SANG_SOCKET.md](docs/nhom/CHUYEN_SANG_SOCKET.md). Các mục bên dưới mô tả bản HTTP cũ, sẽ viết lại khi
+> [docs/nhom/CHUYEN_SANG_SOCKET.md](docs/nhom/CHUYEN_SANG_SOCKET.md). Demo hai máy trong mạng LAN:
+> [docs/nhom/KICH_BAN_DEMO_LAN.md](docs/nhom/KICH_BAN_DEMO_LAN.md). Các mục bên dưới mô tả bản HTTP cũ, sẽ viết lại khi
 > cả nhóm chuyển xong.
 
 ## Cấu trúc thư mục

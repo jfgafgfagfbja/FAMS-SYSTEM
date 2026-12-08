@@ -11,11 +11,11 @@ import tkinter as tk
 from collections.abc import Callable
 from tkinter import font, messagebox, ttk
 
-from app.socket_server.server import PacketLog, SocketServer, local_ipv4
+from app.socket_server.server import ConnectionLog, PacketLog, SocketServer, local_ipv4
 
 _REFRESH_MS = 150
 _MAX_ROWS = 500
-_GREEN, _RED = "#15803d", "#b91c1c"
+_GREEN, _RED, _BLUE = "#15803d", "#b91c1c", "#1d4ed8"
 
 
 def _sharp_on_scaled_screens() -> None:
@@ -27,6 +27,15 @@ def _sharp_on_scaled_screens() -> None:
             pass                     # da duoc dat truoc do
 
 
+def _reason(reason: str) -> str:
+    """Ly do dong ket noi (nhat ky ghi khong dau) -> cau hien tren cua so."""
+    if reason.startswith("goi tin sai dinh dang"):
+        return "gói tin không phải của FAMS"
+    if reason.startswith("mat ket noi"):
+        return "mất kết nối với client"
+    return {"server dung": "server dừng"}.get(reason, "client ngắt kết nối")
+
+
 def _size(count: int) -> str:
     return "—" if count == 0 else f"{count} B" if count < 1024 else f"{count / 1024:.1f} KB"
 
@@ -34,9 +43,9 @@ def _size(count: int) -> str:
 class ServerWindow:
     def __init__(self, host: str, port: int, *, database: str,
                  on_start: Callable[[], None] = lambda: None):
-        self._events: queue.SimpleQueue[PacketLog | None] = queue.SimpleQueue()
+        self._events: queue.SimpleQueue[PacketLog | ConnectionLog | None] = queue.SimpleQueue()
         self._server = SocketServer(host, port, on_change=lambda: self._events.put(None),
-                                    on_packet=self._events.put)
+                                    on_packet=self._events.put, on_connection=self._events.put)
         self._on_start = on_start
         self._logs: dict[str, PacketLog] = {}
 
@@ -105,6 +114,7 @@ class ServerWindow:
             ("command", "Lệnh", 190), ("text", "Chuỗi", 75), ("file", "Tệp", 80),
             ("result", "Kết quả", 260), ("ms", "Xử lý", 75)])
         self._packets.tag_configure("error", foreground=_RED)
+        self._packets.tag_configure("link", foreground=_BLUE)
         self._packets.bind("<<TreeviewSelect>>", self._show_detail)
         panes.add(logs, weight=3)
 
@@ -173,8 +183,10 @@ class ServerWindow:
             except queue.Empty:
                 break
             changed = True
-            if event is not None:
+            if isinstance(event, PacketLog):
                 self._add_log(event)
+            elif isinstance(event, ConnectionLog):
+                self._add_connection(event)
         if changed:
             self._render_clients()
         self.root.after(_REFRESH_MS, self._drain)
@@ -203,14 +215,23 @@ class ServerWindow:
                 self._clients.insert("", "end", iid=key, values=values)
         self._count.set(f"Client đang kết nối: {len(rows)}")
 
+    def _add_connection(self, log: ConnectionLog) -> None:
+        self._insert("link", (f"{log.at:%H:%M:%S}", log.address, log.email or "—",
+                              "▶ tiếp nhận kết nối" if log.opened else "■ đóng kết nối", "", "",
+                              "accept(): socket và luồng riêng" if log.opened else _reason(log.reason), ""))
+
     def _add_log(self, log: PacketLog) -> None:
-        row = self._packets.insert("", 0, tags=() if log.ok else ("error",), values=(
+        row = self._insert("" if log.ok else "error", (
             f"{log.at:%H:%M:%S}", log.address, log.email or "—", log.command, _size(log.text_bytes),
             _size(log.file_bytes), log.summary, f"{log.elapsed_ms:.0f} ms"))
         self._logs[row] = log
+
+    def _insert(self, tag: str, values: tuple) -> str:
+        row = self._packets.insert("", 0, tags=(tag,) if tag else (), values=values)
         for old in self._packets.get_children()[_MAX_ROWS:]:
             self._packets.delete(old)
             self._logs.pop(old, None)
+        return row
 
     def _show_detail(self, _event) -> None:
         selected = self._packets.selection()

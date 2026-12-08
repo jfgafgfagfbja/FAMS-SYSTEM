@@ -60,3 +60,6 @@ backups/
 
 # Log loi cua flutter test (tool/flutter_results.py), khong dua vao repo
 client/*.err
+
+# Goi client tao boi dong_goi_client.bat
+FAMS_Client.zip
