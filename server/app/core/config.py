@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     APP_VERSION: str = "2.0.0"
     LOG_LEVEL: str = "INFO"
 
+    # Socket phuc vu client (server TCP). 0.0.0.0 = nhan ket noi tren moi dia chi IP cua may.
+    SOCKET_HOST: str = "0.0.0.0"
+    SOCKET_PORT: int = 9999
+
     DATABASE_URL: str = "postgresql://fams_system:fams_system_dev@localhost:5433/fams_system"
     SECRET_KEY: str = "change-me"
     ALGORITHM: str = "HS256"

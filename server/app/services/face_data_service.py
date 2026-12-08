@@ -8,7 +8,6 @@ duoc goi qua ten module (face_service.enroll_face) - test thay the ham nay bang 
 """
 from datetime import datetime
 
-from fastapi import UploadFile
 from sqlalchemy.orm import Session
 
 from app import schemas
@@ -16,6 +15,7 @@ from app.core.authz import STUDENT_MANAGERS, can_view_student
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.core.media import delete_media
+from app.core.transport import IncomingFile
 from app.db import models
 from app.db.models import ROLE_LECTURER, ROLE_STUDENT
 from app.repositories import face_repository, student_repository
@@ -32,7 +32,7 @@ def _own_student(db: Session, user: models.User) -> models.Student:
 
 
 async def enroll(db: Session, user: models.User, student_id: int,
-                 images: list[UploadFile]) -> schemas.EnrollResult:
+                 images: list[IncomingFile]) -> schemas.EnrollResult:
     """Dang ky khuon mat: moi anh -> 1 embedding trang thai "pending". Duoc thuc hien boi:
     chinh SV, admin/P.CTSV, hoac giang vien voi SV lop minh day. ok=True khi TAT CA anh
     trong lan goi nay dat."""

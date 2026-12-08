@@ -6,7 +6,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app import schemas
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import settings
-from app.core.rate_limit import limiter
+from app.api.limiter import limiter
 from app.modules.m01_auth import service as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])

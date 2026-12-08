@@ -17,10 +17,10 @@ record_event().
 import json
 from datetime import date, datetime, time
 
-from fastapi import Request
 from sqlalchemy import event, inspect
 from sqlalchemy.orm import Session
 
+from app.core.transport import Caller
 from app.db import models
 
 # Loai doi tuong duoc theo doi -> ten ngan ghi vao target_type.
@@ -53,7 +53,7 @@ _SENSITIVE = {"password_hash", "embedding", "otp_hash", "token_hash"}
 _NOISE = {"token_version", "credentials_changed_at", "checked_at", "opened_at"}
 
 
-def set_actor(db: Session, user: models.User, request: Request | None) -> None:
+def set_actor(db: Session, user: models.User, request: Caller | None) -> None:
     """Gan nguoi dang thao tac vao phien CSDL cua request (goi tu get_current_user)."""
     db.info["audit_actor"] = {
         "id": user.id, "email": user.email, "role": user.role,
@@ -61,13 +61,13 @@ def set_actor(db: Session, user: models.User, request: Request | None) -> None:
     }
 
 
-def _client_ip(request: Request | None) -> str | None:
+def _client_ip(request: Caller | None) -> str | None:
     if request is None or request.client is None:
         return None
     return request.client.host
 
 
-def record_event(db: Session, action: str, *, request: Request | None = None,
+def record_event(db: Session, action: str, *, request: Caller | None = None,
                  user: models.User | None = None, email: str | None = None,
                  success: bool = True, target_type: str | None = None,
                  target_id: int | None = None, target_label: str | None = None,

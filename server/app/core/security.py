@@ -3,20 +3,15 @@ import secrets
 import uuid
 from datetime import datetime, timedelta
 
-from fastapi import Depends, Request
-from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.db.database import get_db
+from app.core.exceptions import UnauthorizedError
 from app.db import models
-from app.modules.m09_audit.services.audit import set_actor
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_PREFIX}/auth/login")
 
 
 def hash_password(password: str) -> str:
@@ -42,11 +37,8 @@ def _decode(token: str) -> dict:
         raise UnauthorizedError("Token khong hop le")
 
 
-def get_current_user(
-    request: Request,
-    token: str = Depends(oauth2_scheme),
-    db: Session = Depends(get_db),
-) -> models.User:
+def authenticate_token(db: Session, token: str) -> tuple[models.User, dict]:
+    """(nguoi dung, noi dung token) cua mot access token con hieu luc; sai thi UnauthorizedError."""
     payload = _decode(token)
     try:
         user_id = int(payload["sub"])
@@ -69,10 +61,7 @@ def get_current_user(
     if payload.get("tv", 0) != user.token_version:
         raise UnauthorizedError("Token da bi thu hoi do doi mat khau, vui long dang nhap lai")
 
-    request.state.token_payload = payload
-    # Moi thay doi trong request duoc ghi nhat ky voi dung actor (modules/m09_audit/services/audit.py).
-    set_actor(db, user, request)
-    return user
+    return user, payload
 
 
 def revoke_token(db: Session, payload: dict) -> None:
@@ -137,12 +126,3 @@ def rotate_refresh_token(db: Session, raw: str) -> tuple[models.User, str]:
     token.revoked_at = datetime.utcnow()
     db.commit()
     return user, create_refresh_token(db, user.id)
-
-
-def require_roles(*roles: str):
-    def checker(user: models.User = Depends(get_current_user)) -> models.User:
-        if user.role not in roles:
-            raise ForbiddenError("Khong du quyen")
-        return user
-
-    return checker

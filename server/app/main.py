@@ -11,9 +11,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.modules.m01_auth import health_controller as health
 from app.api.v1.router import OPENAPI_TAGS, api_router
 from app.core.config import settings
-from app.core.exceptions import register_exception_handlers
+from app.api.errors import register_exception_handlers
 from app.core.logging import RequestContextMiddleware, setup_logging
-from app.core.rate_limit import limiter
+from app.api.limiter import limiter
 from app.db.database import init_db
 from app.jobs.scheduler import start_background_jobs, stop_background_jobs
 from app.services import antispoof_service

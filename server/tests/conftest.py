@@ -8,7 +8,8 @@ from sqlalchemy.orm import sessionmaker
 
 from passlib.context import CryptContext
 
-from app.core.rate_limit import limiter, reset_login_failures
+from app.api.limiter import limiter
+from app.core.rate_limit import reset_login_failures
 from app.core import security
 from app.core.security import hash_password
 from app.db import models

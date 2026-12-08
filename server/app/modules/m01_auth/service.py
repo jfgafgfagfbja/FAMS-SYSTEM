@@ -4,7 +4,6 @@ import logging
 import secrets
 from datetime import datetime, timedelta
 
-from fastapi import Request
 from sqlalchemy.orm import Session
 
 from app import schemas
@@ -15,6 +14,7 @@ from app.core.rate_limit import clear_failures, is_locked, record_failure
 from app.core.security import (create_access_token, create_refresh_token, hash_password,
                                revoke_all_refresh_tokens, revoke_refresh_token, revoke_token,
                                rotate_refresh_token, verify_password)
+from app.core.transport import Caller
 from app.db import models
 from app.db.models import ROLE_LECTURER, ROLE_STUDENT, STAFF_ROLES
 from app.modules.m01_auth import repository as user_repository
@@ -41,7 +41,7 @@ def _locked_message(prefix: str) -> str:
     return f"{prefix}, vui long thu lai sau {settings.LOGIN_FAILED_WINDOW_MINUTES} phut"
 
 
-def login(db: Session, request: Request, username: str, password: str) -> schemas.Token:
+def login(db: Session, request: Caller, username: str, password: str) -> schemas.Token:
     """Dang nhap bang email + mat khau. Khoa tam theo tai khoan sau nhieu lan sai (bo sung
     cho gioi han theo IP o controller: nhieu SV dung chung IP wifi truong/4G)."""
     key = username.strip().lower()
@@ -144,7 +144,7 @@ def change_password(db: Session, user: models.User,
     return _issue_tokens(db, user)
 
 
-def logout(db: Session, request: Request, user: models.User, refresh_token: str | None) -> dict:
+def logout(db: Session, request: Caller, user: models.User, refresh_token: str | None) -> dict:
     audit.record_event(db, "auth.logout", request=request, user=user)
     revoke_token(db, request.state.token_payload)
     if refresh_token:

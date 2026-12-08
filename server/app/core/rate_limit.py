@@ -1,16 +1,11 @@
-"""Chong lam dung: gioi han tan suat theo IP (slowapi) va dem dang nhap sai theo tai khoan.
+"""Chong do mat khau: dem dang nhap sai theo tai khoan, luu trong bo nho cua tien trinh server.
 
-Ca hai luu trong bo nho cua tien trinh: chi dung khi chay MOT tien trinh uvicorn (nhu cau hinh
-Docker cua du an). Chay nhieu worker can chuyen sang kho dung chung (Redis...).
+Gioi han tan suat theo IP nam o lop giao tiep: app/socket_server/registry.py (socket),
+app/api/limiter.py (HTTP, ban cu).
 """
 import time
 
-from slowapi import Limiter
-from slowapi.util import get_remote_address
-
 from app.core.config import settings
-
-limiter = Limiter(key_func=get_remote_address)
 
 # Dem so lan dang nhap sai theo tung tai khoan. Bo sung cho gioi han theo IP: SV dung chung
 # wifi truong/4G co chung IP, neu chi gioi han theo IP thi ca lop bi khoa; nguoc lai ke do mat

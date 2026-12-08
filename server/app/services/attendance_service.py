@@ -7,7 +7,6 @@ import os
 import uuid
 from datetime import datetime, timedelta
 
-from fastapi import UploadFile
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -15,6 +14,7 @@ from app import schemas
 from app.core.authz import can_excuse_record, ensure_class_access, ensure_class_view
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
+from app.core.transport import IncomingFile
 from app.db import models
 from app.db.models import ROLE_AFFAIRS, ROLE_FACULTY_LEADER
 from app.repositories import class_repository, session_repository, student_repository
@@ -81,7 +81,7 @@ def list_records(db: Session, user: models.User, session_id: int) -> list[models
 # ---------------- Quet camera ca lop ----------------
 
 async def recognize(db: Session, user: models.User, session_id: int,
-                    frame: UploadFile) -> list[schemas.RecognizeResult]:
+                    frame: IncomingFile) -> list[schemas.RecognizeResult]:
     """Nhan 1 frame tu camera lop hoc, nhan dien va tu dong ghi diem danh."""
     session = get_or_404(db, session_id)
     ensure_class_access(user, session.schedule.class_id, db)
@@ -198,7 +198,7 @@ def manual_check(db: Session, user: models.User, session_id: int,
 
 # ---------------- Sinh vien tu diem danh ----------------
 
-async def self_checkin(db: Session, user: models.User, session_id: int, *, frame: UploadFile,
+async def self_checkin(db: Session, user: models.User, session_id: int, *, frame: IncomingFile,
                        latitude: float | None, longitude: float | None, accuracy: float | None,
                        is_mocked: bool) -> schemas.SelfCheckinResult:
     """SV tu chup selfie de diem danh: chi nhan dien so voi khuon mat cua CHINH SV dang dang

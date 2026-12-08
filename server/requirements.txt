@@ -15,6 +15,7 @@ opencv-python-headless==4.10.*
 numpy<2
 alembic==1.18.*
 slowapi==0.1.*
+limits==5.*
 pytest==9.1.*
 httpx==0.28.*
 openpyxl==3.1.*
