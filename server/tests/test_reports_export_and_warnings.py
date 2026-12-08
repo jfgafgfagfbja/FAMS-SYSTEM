@@ -115,9 +115,7 @@ def test_export_returns_valid_xlsx(client, seed, db_session):
         headers=auth_headers(token),
     )
     assert resp.status_code == 200
-    assert resp.headers["content-type"] == (
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    assert 'diemdanh_C1_2026.1.xlsx' in resp.headers["content-disposition"]
+    assert [f.filename for f in resp.files] == ["diemdanh_C1_2026.1.xlsx"]
 
     wb = load_workbook(io.BytesIO(resp.content))
     assert wb.sheetnames == ["Diem danh", "Thong ke lop"]

@@ -46,8 +46,8 @@ async def enroll(db: Session, user: models.User, student_id: int,
         raise ForbiddenError("Khong co quyen dang ky khuon mat cho sinh vien nay")
     if not student.consent_given:
         raise BadRequestError(
-            "Sinh vien chua xac nhan dong y thu thap du lieu khuon mat "
-            "(goi POST /students/{id}/consent truoc)")
+            "Sinh vien chua xac nhan dong y thu thap du lieu khuon mat, "
+            "hay xac nhan dong y truoc khi dang ky")
 
     ok_count, messages = 0, []
     for img in images:

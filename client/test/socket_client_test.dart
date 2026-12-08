@@ -212,10 +212,5 @@ void main() {
       expect([await api.loadImage('/evidence/1/a.jpg'), await api.loadImage('/evidence/1/a.jpg')], [[1], [1]]);
       expect(server.commands, ['TAI_ANH']);
     });
-
-    test('mo-dun chua chuyen bao ro thay vi goi HTTP', () async {
-      await expectLater(api.get('/units'), throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('/units'))));
-      expect(server.commands, isEmpty);
-    });
   });
 }

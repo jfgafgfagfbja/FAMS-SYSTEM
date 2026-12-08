@@ -215,7 +215,8 @@ def _target_faculty(session: Session, obj) -> int | None:
     if isinstance(obj, (models.Student, models.Lecturer, models.Class)):
         return obj.faculty_id
     if isinstance(obj, models.Unit) and obj.type == models.UNIT_FACULTY:
-        return obj.id
+        # Khoa vua bi xoa khong con trong bang units, tro toi se vi pham khoa ngoai.
+        return None if obj in session.deleted else obj.id
     if isinstance(obj, (models.Schedule, models.Enrollment)):
         return _class_faculty(session, obj.class_id)
     if isinstance(obj, models.AttendanceSession):

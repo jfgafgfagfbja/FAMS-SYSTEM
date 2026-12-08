@@ -33,7 +33,7 @@ class SessionOut(BaseModel):
 
 class SessionDetail(BaseModel):
     """Chi tiet 1 phien diem danh, kem thong tin lop/lich de frontend dung
-    (vd lay class_id de goi GET /classes/{class_id}/students lam danh sach lop)."""
+    (vd lay class_id de goi lenh SINH_VIEN_CUA_LOP lam danh sach lop)."""
     id: int
     schedule_id: int
     session_date: date

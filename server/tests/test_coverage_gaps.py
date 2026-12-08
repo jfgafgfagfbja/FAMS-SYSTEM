@@ -65,9 +65,10 @@ def test_list_and_delete_staff(client, db_session, admin_h):
     r = client.get("/staff", params={"q": "dt.", "limit": 1}, headers=admin_h)
     assert r.status_code == 200 and r.headers["X-Total-Count"] == "2" and len(r.json()) == 1
 
+    gone_id = gone.id
     r = client.delete(f"/staff/{staff_gone.id}", headers=admin_h)
     assert r.status_code == 200 and r.json() == {"ok": True}
-    assert db_session.get(models.User, gone.id) is None
+    assert db_session.get(models.User, gone_id) is None
 
     # Can bo da tung sua diem danh: giu lai tai khoan de doi chieu.
     session = models.AttendanceSession(schedule_id=db_session.query(models.Schedule).first().id,
@@ -109,8 +110,9 @@ def test_delete_unused_room(client, db_session, admin_h):
     room = models.Room(code="R-1", name="Phong R1", location_id=loc.id)
     db_session.add(room)
     db_session.commit()
-    assert client.delete(f"/rooms/{room.id}", headers=admin_h).json() == {"ok": True}
-    assert client.delete(f"/rooms/{room.id}", headers=admin_h).status_code == 404
+    path = f"/rooms/{room.id}"
+    assert client.delete(path, headers=admin_h).json() == {"ok": True}
+    assert client.delete(path, headers=admin_h).status_code == 404
 
 
 # ---------------- PH3: lop hoc phan ----------------

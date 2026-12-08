@@ -26,6 +26,7 @@ const _groups = <(String?, String)>[
   ('schedule.', 'Lịch học'),
   ('session.', 'Phiên điểm danh'),
   ('attendance.', 'Sửa kết quả điểm danh'),
+  ('leave_request.', 'Đơn xin phép'),
   ('report.', 'Xuất báo cáo'),
   ('lecturer.', 'Giảng viên'),
   ('parent', 'Phụ huynh'),
@@ -48,6 +49,7 @@ const _kinds = {
   'face': 'khuôn mặt',
   'session': 'phiên điểm danh',
   'attendance': 'kết quả điểm danh',
+  'leave_request': 'đơn xin phép',
 };
 
 /// Ten hanh dong de doc.

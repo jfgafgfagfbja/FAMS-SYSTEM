@@ -207,20 +207,4 @@ class ApiClient {
         });
         return image;
       });
-
-  // ---------------- Chuc nang chua chuyen sang socket ----------------
-  // Cac mo-dun cu con goi theo duong dan HTTP. Chuyen mo-dun nao thi doi loi goi sang send() /
-  // sendPage() / sendForFile(); khi khong con ai goi thi xoa ca nhom ham nay.
-
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
-  Future<PageResult<Map<String, dynamic>>> getPage(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
-  Future<dynamic> post(String path, {Object? data}) => _notMigrated(path);
-  Future<dynamic> patch(String path, {Object? data}) => _notMigrated(path);
-  Future<dynamic> delete(String path) => _notMigrated(path);
-  Future<dynamic> postMultipart(String path, {Map<String, Object?> fields = const {}, required List<UploadFile> files}) =>
-      _notMigrated(path);
-  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
-
-  Future<Never> _notMigrated(String path) async =>
-      throw ApiException('Chức năng này chưa được chuyển sang kết nối socket ($path).');
 }

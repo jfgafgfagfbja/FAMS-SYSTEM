@@ -408,7 +408,7 @@ packages:
     source: hosted
     version: "0.3.0"
   geolocator_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: geolocator_platform_interface
       sha256: e17486767614611b270fa9939186f112ea427a36ab5e9f7a785063aae38b4d56

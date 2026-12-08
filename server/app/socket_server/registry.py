@@ -15,6 +15,7 @@ returns  kieu du lieu tra ve - chi cac truong khai bao trong schema moi duoc gui
 rate     gioi han tan suat theo IP, vd "30/minute"
 
 Tra ve Reply(...) khi can gui kem tep hoac tong so ban ghi. Loi nghiep vu: nem AppError nhu cu.
+Lenh sua gom khoa + du lieu: ke thua schema, them khoa, roi lay lai schema goc bang only(...).
 """
 import asyncio
 import inspect
@@ -27,7 +28,7 @@ from typing import Any
 from limits import parse
 from limits.storage import MemoryStorage
 from limits.strategies import MovingWindowRateLimiter
-from pydantic import TypeAdapter, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -100,6 +101,20 @@ class Reply:
     data: Any = None
     files: list[ReceivedFile] = field(default_factory=list)
     total: int | None = None
+
+
+class PageFilter(BaseModel):
+    """O tim kiem va phan trang cua cac lenh DANH_SACH_...; bo trong limit = lay het."""
+    q: str | None = None
+    limit: int | None = None
+    offset: int = 0
+
+
+def only(schema: type[BaseModel], data: BaseModel) -> Any:
+    """Lay phan du lieu nghiep vu can ra khoi du lieu cua lenh (bo khoa nhu unit_id).
+
+    Truong client khong gui van duoc coi la "khong gui": lenh sua chi doi cac truong co gui."""
+    return schema.model_validate(data.model_dump(include=set(schema.model_fields), exclude_unset=True))
 
 
 def command(name: str, *, roles: tuple[str, ...] | None = None, public: bool = False,

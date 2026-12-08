@@ -6,43 +6,29 @@ import 'package:fams_app/core/config.dart';
 import 'package:fams_app/core/token_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ghi lai lenh socket (mo-dun da chuyen) hoac dong tu + duong dan (mo-dun chua chuyen) - khong goi mang.
+/// Ghi lai lenh socket va du lieu thay vi gui len mang.
 class _RecordingClient extends ApiClient {
   _RecordingClient() : super(storage: TokenStorage());
 
   final calls = <String>[];
 
+  void _record(String command, Map<String, dynamic>? data) =>
+      calls.add(data == null || data.isEmpty ? command : '$command $data');
+
   @override
   Future<dynamic> send(String command,
           {Map<String, dynamic>? data, List<UploadFile> files = const [], bool public = false}) async =>
-      calls.add(data == null ? command : '$command $data');
+      _record(command, data);
 
   @override
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) async => calls.add('GET $path');
-
-  @override
-  Future<PageResult<Map<String, dynamic>>> getPage(String path, {Map<String, dynamic>? query}) async {
-    calls.add('GET $path');
+  Future<PageResult<Map<String, dynamic>>> sendPage(String command, {Map<String, dynamic>? data}) async {
+    _record(command, data);
     return const PageResult([], 0);
   }
 
   @override
-  Future<dynamic> post(String path, {Object? data}) async => calls.add('POST $path');
-
-  @override
-  Future<dynamic> patch(String path, {Object? data}) async => calls.add('PATCH $path');
-
-  @override
-  Future<dynamic> delete(String path) async => calls.add('DELETE $path');
-
-  @override
-  Future<dynamic> postMultipart(String path,
-          {Map<String, Object?> fields = const {}, required List<UploadFile> files}) async =>
-      calls.add('POST $path');
-
-  @override
-  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) async {
-    calls.add('GET $path');
+  Future<Uint8List> sendForFile(String command, {Map<String, dynamic>? data}) async {
+    _record(command, data);
     return Uint8List(0);
   }
 }
@@ -62,56 +48,105 @@ void main() {
     });
   });
 
-  test('moi phuong thuc goi dung lenh socket (hoac duong dan cu neu chua chuyen)', () async {
+  test('moi phuong thuc gui dung lenh va khoa', () async {
     final c = _RecordingClient();
     const files = <UploadFile>[];
+    final name = {'name': 'A'};
     final expected = <Future<dynamic> Function(), String>{
       () => c.auth.me(): 'THONG_TIN_TAI_KHOAN',
       () => c.auth.forgotPassword(): 'QUEN_MAT_KHAU',
       () => c.auth.resetPassword(): 'DAT_LAI_MAT_KHAU',
-      () => c.units.list(): 'GET /units',
-      () => c.units.update(2): 'PATCH /units/2',
-      () => c.staff.delete(3): 'DELETE /staff/3',
-      () => c.locations.create(): 'POST /locations',
-      () => c.rooms.buildings(): 'GET /rooms/buildings',
+      () => c.units.list(query: {'type': 'faculty'}): 'DANH_SACH_DON_VI {type: faculty}',
+      () => c.units.create(data: name): 'THEM_DON_VI {name: A}',
+      () => c.units.update(2, data: name): 'SUA_DON_VI {name: A, unit_id: 2}',
+      () => c.units.delete(2): 'XOA_DON_VI {unit_id: 2}',
+      () => c.staff.page(): 'DANH_SACH_CAN_BO',
+      () => c.staff.create(): 'THEM_CAN_BO',
+      () => c.staff.update(3): 'SUA_CAN_BO {staff_id: 3}',
+      () => c.staff.delete(3): 'XOA_CAN_BO {staff_id: 3}',
+      () => c.locations.list(): 'DANH_SACH_DIA_DIEM',
+      () => c.locations.create(): 'THEM_DIA_DIEM',
+      () => c.locations.update(4): 'SUA_DIA_DIEM {location_id: 4}',
+      () => c.locations.delete(4): 'XOA_DIA_DIEM {location_id: 4}',
+      () => c.rooms.list(query: {'q': '', 'only_active': false}): 'DANH_SACH_PHONG {only_active: false}',
+      () => c.rooms.buildings(): 'DANH_SACH_TOA_NHA',
+      () => c.rooms.create(): 'THEM_PHONG',
+      () => c.rooms.update(5, data: {'capacity': null}): 'SUA_PHONG {capacity: null, room_id: 5}',
+      () => c.rooms.delete(5): 'XOA_PHONG {room_id: 5}',
+      () => c.lecturers.page(): 'DANH_SACH_GIANG_VIEN',
       () => c.lecturers.todaySchedules(): 'LICH_DAY_HOM_NAY',
-      () => c.classes.page(): 'GET /classes',
-      () => c.classes.enroll(1, 9): 'POST /classes/1/enroll/9',
-      () => c.classes.unenroll(1, 9): 'DELETE /classes/1/enroll/9',
-      () => c.classes.createSchedule(): 'POST /classes/schedules',
-      () => c.classes.updateSchedule(4): 'PATCH /classes/schedules/4',
-      () => c.schedules.week(): 'GET /schedules/week',
-      () => c.students.myAttendance(): 'GET /students/me/attendance',
-      () => c.students.attendance(7): 'GET /students/7/attendance',
-      () => c.students.consentPolicy(): 'GET /students/consent-policy',
-      () => c.students.giveConsent(7): 'POST /students/7/consent',
-      () => c.students.withdrawConsent(7): 'POST /students/7/consent/withdraw',
-      () => c.parents.unlinkChild(5, 7): 'DELETE /parents/5/children/7',
-      () => c.parents.myPreferences(): 'GET /parents/me/preferences',
-      () => c.parents.childAttendance(7): 'GET /parents/me/children/7/attendance',
-      () => c.faces.enroll(7, files: files): 'POST /faces/enroll/7',
-      () => c.faces.reject(11): 'PATCH /faces/11/reject',
-      () => c.faces.acknowledge(11): 'POST /faces/mine/11/acknowledge',
-      () => c.leaveRequests.list(): 'GET /leave-requests',
-      () => c.leaveRequests.create(): 'POST /leave-requests',
-      () => c.leaveRequests.approve(5): 'PATCH /leave-requests/5/approve',
-      () => c.leaveRequests.reject(5): 'PATCH /leave-requests/5/reject',
-      () => c.leaveRequests.acknowledge(5): 'POST /leave-requests/5/acknowledge',
+      () => c.lecturers.create(): 'THEM_GIANG_VIEN',
+      () => c.lecturers.update(6): 'SUA_GIANG_VIEN {lecturer_id: 6}',
+      () => c.lecturers.delete(6): 'XOA_GIANG_VIEN {lecturer_id: 6}',
+      () => c.classes.page(): 'DANH_SACH_LOP',
+      () => c.classes.get(1): 'XEM_LOP {class_id: 1}',
+      () => c.classes.create(): 'THEM_LOP',
+      () => c.classes.update(1): 'SUA_LOP {class_id: 1}',
+      () => c.classes.delete(1): 'XOA_LOP {class_id: 1}',
+      () => c.classes.students(1): 'SINH_VIEN_CUA_LOP {class_id: 1}',
+      () => c.classes.schedules(1): 'LICH_CUA_LOP {class_id: 1}',
+      () => c.classes.enroll(1, 9): 'GHI_DANH {class_id: 1, student_id: 9}',
+      () => c.classes.unenroll(1, 9): 'HUY_GHI_DANH {class_id: 1, student_id: 9}',
+      () => c.classes.createSchedule(): 'THEM_LICH',
+      () => c.classes.updateSchedule(4): 'SUA_LICH {schedule_id: 4}',
+      () => c.classes.deleteSchedule(4): 'XOA_LICH {schedule_id: 4}',
+      () => c.schedules.page(): 'DANH_SACH_LICH',
+      () => c.schedules.week(query: {'start': '2026-12-07'}): 'LICH_TUAN {start: 2026-12-07}',
+      () => c.students.page(): 'DANH_SACH_SINH_VIEN',
+      () => c.students.get(7): 'XEM_SINH_VIEN {student_id: 7}',
+      () => c.students.create(): 'THEM_SINH_VIEN',
+      () => c.students.update(7): 'SUA_SINH_VIEN {student_id: 7}',
+      () => c.students.delete(7): 'XOA_SINH_VIEN {student_id: 7}',
+      () => c.students.myAttendance(query: {'semester': null}): 'CHUYEN_CAN_CUA_TOI',
+      () => c.students.attendance(7, query: {'semester': '2026.1'}): 'CHUYEN_CAN_SINH_VIEN {semester: 2026.1, student_id: 7}',
+      () => c.students.consentPolicy(): 'NOI_DUNG_DONG_Y',
+      () => c.students.giveConsent(7, data: {'agreed': true}): 'DONG_Y_SINH_TRAC {agreed: true, student_id: 7}',
+      () => c.students.withdrawConsent(7): 'RUT_DONG_Y {student_id: 7}',
+      () => c.parents.page(): 'DANH_SACH_PHU_HUYNH',
+      () => c.parents.create(): 'THEM_PHU_HUYNH',
+      () => c.parents.update(5): 'SUA_PHU_HUYNH {parent_id: 5}',
+      () => c.parents.delete(5): 'XOA_PHU_HUYNH {parent_id: 5}',
+      () => c.parents.children(5): 'DANH_SACH_CON {parent_id: 5}',
+      () => c.parents.linkChild(5, data: {'student_code': 'SV1'}): 'LIEN_KET_CON {student_code: SV1, parent_id: 5}',
+      () => c.parents.unlinkChild(5, 7): 'BO_LIEN_KET_CON {parent_id: 5, student_id: 7}',
+      () => c.parents.myPreferences(): 'TUY_CHON_THONG_BAO',
+      () => c.parents.updateMyPreferences(data: {'notify_email': true}): 'SUA_TUY_CHON_THONG_BAO {notify_email: true}',
+      () => c.parents.myChildren(): 'CON_CUA_TOI',
+      () => c.parents.childAttendance(7): 'CHUYEN_CAN_CUA_CON {student_id: 7}',
+      () => c.faces.enroll(7, files: files): 'DANG_KY_KHUON_MAT {student_id: 7}',
+      () => c.faces.mine(): 'KHUON_MAT_CUA_TOI',
+      () => c.faces.deleteMine(): 'XOA_KHUON_MAT_CUA_TOI',
+      () => c.faces.acknowledge(11): 'XAC_NHAN_KET_QUA_KHUON_MAT {embedding_id: 11}',
+      () => c.faces.pending(): 'KHUON_MAT_CHO_DUYET',
+      () => c.faces.approve(11): 'DUYET_KHUON_MAT {embedding_id: 11}',
+      () => c.faces.reject(11, data: {'reason': 'mo'}): 'TU_CHOI_KHUON_MAT {reason: mo, embedding_id: 11}',
+      () => c.sessions.list(query: {'status': 'open'}): 'DANH_SACH_PHIEN {status: open}',
+      () => c.sessions.get(8): 'XEM_PHIEN {session_id: 8}',
       () => c.sessions.open(): 'MO_PHIEN',
       () => c.sessions.close(8): 'DONG_PHIEN {session_id: 8}',
-      () => c.sessions.recognize(8, files: files): 'NHAN_DIEN {session_id: 8}',
       () => c.sessions.roster(8): 'DANH_SACH_LOP_PHIEN {session_id: 8}',
-      () => c.sessions.manual(8, data: {'student_id': 3}): 'XAC_NHAN_TAY {session_id: 8, student_id: 3}',
-      () => c.sessions.selfCheckin(8, files: files): 'POST /sessions/8/self-checkin',
-      () => c.sessions.updateRecord(8, 20): 'PATCH /sessions/8/records/20',
-      () => c.sessions.recordAudits(8, 20): 'GET /sessions/8/records/20/audits',
-      () => c.reports.classAttendance(1): 'GET /reports/attendance/1',
-      () => c.reports.warnings(): 'GET /reports/attendance/warnings',
-      () => c.reports.exportExcel(): 'GET /reports/attendance/export',
-      () => c.reports.overview(): 'GET /reports/overview',
-      () => c.notifications.read(6): 'POST /notifications/6/read',
-      () => c.notifications.readAll(): 'POST /notifications/read-all',
-      () => c.auditLogs.page(): 'GET /audit-logs',
+      () => c.sessions.recognize(8, files: files): 'NHAN_DIEN {session_id: 8}',
+      () => c.sessions.manual(8, data: {'student_id': 3}): 'XAC_NHAN_TAY {student_id: 3, session_id: 8}',
+      () => c.sessions.checkinInfo(8): 'THONG_TIN_TU_DIEM_DANH {session_id: 8}',
+      () => c.sessions.selfCheckin(8, fields: {'latitude': 16.0}, files: files): 'TU_DIEM_DANH {latitude: 16.0, session_id: 8}',
+      () => c.sessions.records(8): 'KET_QUA_PHIEN {session_id: 8}',
+      () => c.sessions.updateRecord(8, 20, data: {'status': 'late'}): 'SUA_KET_QUA {status: late, session_id: 8, record_id: 20}',
+      () => c.sessions.recordAudits(8, 20): 'LICH_SU_SUA_KET_QUA {session_id: 8, record_id: 20}',
+      () => c.leaveRequests.list(): 'DANH_SACH_DON_XIN_PHEP',
+      () => c.leaveRequests.create(): 'NOP_DON_XIN_PHEP',
+      () => c.leaveRequests.approve(5, data: {'note': ''}): 'DUYET_DON {note: , leave_id: 5}',
+      () => c.leaveRequests.reject(5): 'TU_CHOI_DON {leave_id: 5}',
+      () => c.leaveRequests.acknowledge(5): 'XAC_NHAN_KET_QUA_DON {leave_id: 5}',
+      () => c.reports.classAttendance(1): 'BAO_CAO_LOP {class_id: 1}',
+      () => c.reports.warnings(query: {'class_id': 1}): 'CANH_BAO_VANG {class_id: 1}',
+      () => c.reports.exportExcel(query: {'class_id': 1}): 'XUAT_EXCEL {class_id: 1}',
+      () => c.reports.overview(): 'TONG_QUAN',
+      () => c.reports.myAttendance(): 'BAO_CAO_CUA_TOI',
+      () => c.notifications.list(): 'DANH_SACH_THONG_BAO',
+      () => c.notifications.unreadCount(): 'SO_THONG_BAO_CHUA_DOC',
+      () => c.notifications.read(6): 'DOC_THONG_BAO {notification_id: 6}',
+      () => c.notifications.readAll(): 'DOC_TAT_CA_THONG_BAO',
+      () => c.auditLogs.page(): 'NHAT_KY_HE_THONG',
     };
     for (final entry in expected.entries) {
       c.calls.clear();

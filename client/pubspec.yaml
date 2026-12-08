@@ -51,11 +51,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # integration_test/: chay ung dung Windows that, thay camera va hop thoai chon tep.
+  # integration_test/: chay ung dung Windows that, thay camera, vi tri va hop thoai chon tep.
   integration_test:
     sdk: flutter
   camera_platform_interface: ^2.15.1
   file_picker_platform_interface: ^4.4.0
+  geolocator_platform_interface: ^4.5.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

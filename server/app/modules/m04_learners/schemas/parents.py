@@ -35,7 +35,7 @@ class ParentLinkChild(BaseModel):
 
 
 class ParentChildOut(StudentOut):
-    """StudentOut mo rong voi danh sach lop hoc phan - dung cho GET /parents/me/children
+    """StudentOut mo rong voi danh sach lop hoc phan - dung cho lenh CON_CUA_TOI
     de phu huynh co san danh sach hoc ky/lop ma khong phai goi them API khac."""
     classes: list[MeClassBrief] = []
 

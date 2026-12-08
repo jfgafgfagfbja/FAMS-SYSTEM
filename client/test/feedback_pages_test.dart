@@ -11,19 +11,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-/// API gia: tra du lieu dung khuon cua backend va ghi lai cac lan goi.
+/// Server gia: tra du lieu dung khuon cua server that va ghi lai cac lenh nhan duoc.
 class _FakeApi extends ApiClient {
   _FakeApi() : super(storage: TokenStorage());
 
-  final gets = <String>[];
-  final posts = <(String, Object?)>[];
+  var policyReads = 0;
+  final consents = <Map<String, dynamic>?>[];
   final pageQueries = <Map<String, dynamic>?>[];
-  Object? failNextPost;
+  Object? failNextConsent;
 
   @override
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
-    gets.add(path);
-    if (path == '/students/consent-policy') {
+  Future<dynamic> send(String command,
+      {Map<String, dynamic>? data, List<UploadFile> files = const [], bool public = false}) async {
+    if (command == 'NOI_DUNG_DONG_Y') {
+      policyReads++;
       return {
         'version': '2026-10',
         'title': 'Đồng ý sử dụng dữ liệu khuôn mặt (sinh trắc học)',
@@ -31,23 +32,19 @@ class _FakeApi extends ApiClient {
         'checkbox': 'Tôi đã đọc và tự nguyện đồng ý.',
       };
     }
-    throw UnimplementedError(path);
-  }
-
-  @override
-  Future<dynamic> post(String path, {Object? data}) async {
-    final error = failNextPost;
+    if (command != 'DONG_Y_SINH_TRAC') throw UnimplementedError(command);
+    final error = failNextConsent;
     if (error != null) {
-      failNextPost = null;
+      failNextConsent = null;
       throw error;
     }
-    posts.add((path, data));
+    consents.add(data);
     return {'ok': true};
   }
 
   @override
-  Future<PageResult<Map<String, dynamic>>> getPage(String path, {Map<String, dynamic>? query}) async {
-    pageQueries.add(query);
+  Future<PageResult<Map<String, dynamic>>> sendPage(String command, {Map<String, dynamic>? data}) async {
+    pageQueries.add(data);
     return const PageResult([
       {
         'id': 2,
@@ -102,8 +99,7 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
 
-    expect(api.posts.single.$1, '/students/7/consent');
-    expect(api.posts.single.$2, {'agreed': true, 'version': '2026-10', 'method': 'self'});
+    expect(api.consents.single, {'student_id': 7, 'agreed': true, 'version': '2026-10', 'method': 'self'});
     expect(done, 1);
   });
 
@@ -117,11 +113,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Ghi nhận đồng ý (bản giấy)'));
     await tester.pumpAndSettle();
 
-    expect((api.posts.single.$2 as Map)['method'], 'paper');
+    expect(api.consents.single?['method'], 'paper');
   });
 
-  testWidgets('noi dung vua doi tren may chu (409): tai lai va bo tick', (tester) async {
-    final api = _FakeApi()..failNextPost = ApiException('Noi dung da thay doi', code: ErrorCode.conflict);
+  testWidgets('noi dung vua doi tren may chu: tai lai va bo tick', (tester) async {
+    final api = _FakeApi()..failNextConsent = ApiException('Noi dung da thay doi', code: ErrorCode.conflict);
     var done = 0;
     await tester.pumpWidget(_host(api, ConsentForm(studentId: 7, onDone: () async => done++), scroll: true));
     await tester.pumpAndSettle();
@@ -132,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(done, 0);
-    expect(api.gets.where((p) => p == '/students/consent-policy'), hasLength(2));
+    expect(api.policyReads, 2);
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
   });
 
@@ -167,6 +163,7 @@ void main() {
     expect(auditActionLabel('consent.withdrawn'), 'Rút đồng ý sinh trắc học');
     expect(auditActionLabel('enrollment.delete'), 'Xóa ghi danh');
     expect(auditActionLabel('student.create'), 'Thêm sinh viên');
+    expect(auditActionLabel('leave_request.update'), 'Sửa đơn xin phép');
     expect(auditActionLabel('la.thuong'), 'la.thuong');
   });
 

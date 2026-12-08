@@ -75,26 +75,29 @@ def _write_evidence(tmp_path, monkeypatch, rel="7/anh.jpg"):
     return f"/evidence/{rel}"
 
 
-def test_signed_media_url_served(client, tmp_path, monkeypatch):
+def test_signed_media_url_served(client, seed, tmp_path, monkeypatch):
     path = _write_evidence(tmp_path, monkeypatch)
     signed = media.sign_media_path(path)
-    resp = client.get(signed)
+    assert client.get(signed).status_code == 401           # ket noi chua dang nhap
+    resp = client.get(signed, headers=auth_headers(login(client, "gv1@test.local", "gv123")))
     assert resp.status_code == 200
     assert resp.content == b"\xff\xd8fake-jpeg"
 
 
-def test_unsigned_or_tampered_media_rejected(client, tmp_path, monkeypatch):
+def test_unsigned_or_tampered_media_rejected(client, seed, tmp_path, monkeypatch):
     path = _write_evidence(tmp_path, monkeypatch)
-    assert client.get(path).status_code == 403
+    gv = auth_headers(login(client, "gv1@test.local", "gv123"))
+    assert client.get(path, headers=gv).status_code == 403
     signed = media.sign_media_path(path)
-    assert client.get(signed.replace("anh.jpg", "khac.jpg")).status_code == 403
+    assert client.get(signed.replace("anh.jpg", "khac.jpg"), headers=gv).status_code == 403
 
 
-def test_expired_media_url_rejected(client, tmp_path, monkeypatch):
+def test_expired_media_url_rejected(client, seed, tmp_path, monkeypatch):
     path = _write_evidence(tmp_path, monkeypatch)
     exp = int(time_module.time()) - 10
     sig = media._signature(path, exp)
-    assert client.get(f"{path}?exp={exp}&sig={sig}").status_code == 403
+    gv = auth_headers(login(client, "gv1@test.local", "gv123"))
+    assert client.get(f"{path}?exp={exp}&sig={sig}", headers=gv).status_code == 403
 
 
 def test_media_path_traversal_blocked(tmp_path, monkeypatch):
@@ -135,7 +138,7 @@ def test_review_image_saved_then_deleted_on_approve(client, seed, monkeypatch, t
     assert len(pending) == 1
     image_url = pending[0]["source_image"]
     assert "sig=" in image_url
-    assert client.get(image_url).status_code == 200
+    assert client.get(image_url, headers=admin).status_code == 200
 
     raw_path = image_url.split("?")[0]
     file_on_disk = os.path.join(str(tmp_path), raw_path[len("/evidence/"):])

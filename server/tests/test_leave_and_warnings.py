@@ -205,12 +205,10 @@ def test_absence_warning_after_statistics(client, db_session, seed, gv1):
 
 
 # ---------------------------------------------------------------- bo ma QR
-def test_qr_endpoints_and_fields_are_gone(client, seed, gv1):
+def test_qr_fields_are_gone(client, seed, gv1):
     session = client.post("/sessions", json={"schedule_id": seed["schedule1_id"],
                                              "session_date": str(date.today())}, headers=gv1).json()
     assert "require_qr" not in session
-    assert client.get(f"/sessions/{session['id']}/checkin-code", headers=gv1).status_code == 404
-    assert client.patch(f"/sessions/{session['id']}", json={"require_qr": True}, headers=gv1).status_code == 405
     sv = auth_headers(login(client, "sv1@test.local", "sv123"))
     assert set(client.get(f"/sessions/{session['id']}/checkin-info", headers=sv).json()) == {"session_id", "room"}
 

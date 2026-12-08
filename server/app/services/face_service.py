@@ -6,6 +6,7 @@ Recognition: frame -> detect nhieu mat -> embedding -> so khop voi SV trong lop.
 Dung InsightFace buffalo_l (SCRFD detector + ArcFace). Chay CPU qua ONNX Runtime.
 """
 import os
+import threading
 import uuid
 
 import cv2
@@ -22,6 +23,10 @@ MIN_BRIGHTNESS = 40          # do sang trung binh toi thieu
 MIN_BLUR_SCORE = 60.0        # variance of Laplacian, thap hon -> anh mo
 
 _engine: FaceAnalysis | None = None
+
+# Moi client mot luong, nhung nhan dien chay lan luot: mo hinh da tu dung het cac nhan CPU, va bo dem
+# so khung xac nhan cua phien khong bi hai luong cung cong mot luc. Lop giao tiep giu khoa nay khi goi.
+engine_lock = threading.Lock()
 
 
 def get_engine() -> FaceAnalysis:

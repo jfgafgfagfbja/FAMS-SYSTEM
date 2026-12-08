@@ -16,10 +16,16 @@ from app.db import models
 from app.db.database import Base, get_db
 from app.core.config import settings
 from app.main import app
+from app.socket_server import commands  # noqa: F401
+from app.socket_server.registry import reset_rate_limits
+from app.socket_server import server as socket_server
+from tests.socket_client import LegacyClient
 
 # Test khong chay vong lap nen (don anh, tu dong dong phien) - chung dung SessionLocal
 # tro vao DB dev that, khong phai DB test.
 settings.BACKGROUND_JOBS_ENABLED = False
+# Moi test bat / tat mot server: kiem tra co dung thuong xuyen hon de khong phai cho 0,5 giay moi lan tat.
+socket_server._POLL_SECONDS = 0.02
 # bcrypt mac dinh 12 vong (~0.25s/lan) - moi test tao 5 tai khoan + dang nhap nen cham;
 # 4 vong la muc toi thieu cua bcrypt, chi ap dung trong test.
 security.pwd_context = CryptContext(schemes=["bcrypt"], bcrypt__rounds=4)
@@ -76,7 +82,32 @@ def db_session(test_engine):
 
 
 @pytest.fixture()
-def client(db_session):
+def packets():
+    return []
+
+
+@pytest.fixture()
+def server(db_session, packets):
+    """Server socket chay that tren 127.0.0.1, cong do he dieu hanh chon."""
+    reset_rate_limits()
+    # Moi lenh mot Session rieng tren cung giao dich cua test (duoc cuon lai khi test xong).
+    factory = sessionmaker(bind=db_session.connection(), autoflush=False,
+                           join_transaction_mode="create_savepoint")
+    srv = socket_server.SocketServer("127.0.0.1", 0, session_factory=factory, on_packet=packets.append)
+    srv.start()
+    yield srv
+    srv.stop()
+
+
+@pytest.fixture()
+def client(server, db_session):
+    """Test nghiep vu goi theo duong dan cu, nhung moi lan goi la mot lenh qua socket that."""
+    return LegacyClient(server.port, db_session)
+
+
+@pytest.fixture()
+def http_client(db_session):
+    """Ban HTTP cu (app/main.py), chi con dung de kiem tra phan ha tang rieng cua no."""
     def override_get_db():
         yield db_session
 

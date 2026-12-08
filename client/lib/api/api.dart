@@ -1,14 +1,13 @@
-/// Lop goi API theo module nghiep vu (tuong ung cac nhom endpoint /api/v1/... cua server).
+/// Cac lenh client gui len server, nhom theo mo-dun nghiep vu.
 ///
-/// Moi endpoint duoc khai bao DUNG MOT LAN o day; trang giao dien goi theo ten nghiep vu:
+/// Moi lenh socket duoc khai bao DUNG MOT LAN o cac lop duoi day; trang giao dien goi theo ten nghiep vu:
 ///
 ///     final api = context.read<ApiClient>();
 ///     final page = await api.classes.page(query: {'q': q});
 ///     await api.sessions.close(sessionId);
 ///
-/// ApiClient (core/api_client.dart) lo phan truyen tai: dia chi may chu, token, tu lam moi
-/// token, chuan hoa loi. Cac lop o day chi ghep duong dan va tham so, tra ve dung kieu du lieu
-/// ma ApiClient tra ve (JSON da giai ma, PageResult, bytes) - trang tu doi sang model.
+/// ApiClient (core/api_client.dart) lo phan truyen tai: noi socket, dang nhap lai sau khi rot mang, doi goi
+/// tin loi thanh thong bao. Cac lop o day chi ghep ten lenh va du lieu - trang tu doi ket qua sang model.
 library;
 
 import '../core/api_client.dart';

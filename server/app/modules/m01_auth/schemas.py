@@ -9,7 +9,7 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     role: str
-    # App mobile luu refresh_token de lay access token moi qua POST /auth/refresh.
+    # Client luu refresh_token de lay access token moi bang lenh LAM_MOI_PHIEN.
     refresh_token: str | None = None
     expires_in: int | None = None  # so giay access token con hieu luc
 
@@ -58,7 +58,7 @@ class ChangePasswordRequest(BaseModel):
 
 # ---- Me ----
 class MeClassBrief(BaseModel):
-    """Thong tin rut gon 1 lop, dung trong GET /me de frontend lay lich hoc/day."""
+    """Thong tin rut gon 1 lop, dung trong lenh THONG_TIN_TAI_KHOAN de client lay lich hoc/day."""
     id: int
     class_code: str
     subject_name: str
