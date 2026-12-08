@@ -106,7 +106,7 @@ def update_unit(ctx: Context, data: UnitUpdateData):
 | Nhận tệp | `_c.sendForFile('XUAT_EXCEL', data: ApiClient.withoutEmpty(query))` |
 
 **Bước 3 – Test và tài liệu.** Thêm quyền vào bảng `ROLES` trong `server/tests/socket_server/test_commands.py`, thêm một dòng trong
-`client/test/api_layer_test.dart`, thêm mô tả vào `server/tools/sinh_bang_lenh.py`, rồi chạy:
+`client/test/api_layer_test.dart`, thêm mô tả vào `server/app/socket_server/labels.py`, rồi chạy:
 
 ```bash
 cd server && venv\Scripts\python tools\sinh_bang_lenh.py && venv\Scripts\python -m pytest -q

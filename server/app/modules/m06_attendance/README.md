@@ -26,7 +26,7 @@ Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code b�
 | `DANH_SACH_PHIEN` | Danh sách phiên | `status`?, `class_id`?, `limit`? | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
 | `XEM_PHIEN` | Chi tiết phiên | `session_id` | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
 | `DANH_SACH_LOP_PHIEN` | Danh sách lớp kèm trạng thái điểm danh | `session_id` | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
-| `NHAN_DIEN` | Nhận diện khuôn mặt trong ảnh lớp học, ghi điểm danh | `session_id`, **1 ảnh** | Giảng viên, Quản trị viên |
+| `NHAN_DIEN` | Nhận diện khuôn mặt, ghi điểm danh | `session_id`, **1 ảnh** | Giảng viên, Quản trị viên |
 | `XAC_NHAN_TAY` | Giảng viên xác nhận tay | `session_id`, `student_id` | Giảng viên, Quản trị viên |
 | `DONG_PHIEN` | Đóng phiên, ghi vắng, tổng kết | `session_id` | Giảng viên, Quản trị viên |
 | `THONG_TIN_TU_DIEM_DANH` | Phòng học của buổi trước khi tự điểm danh | `session_id` | Sinh viên |
