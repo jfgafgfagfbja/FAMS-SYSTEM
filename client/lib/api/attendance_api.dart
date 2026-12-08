@@ -7,7 +7,8 @@ class SessionsApi {
   const SessionsApi(this._c);
   final ApiClient _c;
 
-  Future<dynamic> list({Map<String, dynamic>? query}) => _c.send('DANH_SACH_PHIEN', data: query);
+  Future<dynamic> list({Map<String, dynamic>? query}) => 
+      _c.send('DANH_SACH_PHIEN', data: ApiClient.withoutEmpty(query));
   Future<dynamic> get(Object id) => _c.send('XEM_PHIEN', data: {'session_id': id});
   Future<dynamic> open({Map<String, dynamic>? data}) => _c.send('MO_PHIEN', data: data);
   Future<dynamic> close(Object id) => _c.send('DONG_PHIEN', data: {'session_id': id});

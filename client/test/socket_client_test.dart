@@ -118,11 +118,17 @@ void main() {
         received = r;
         return Packet(_ok(), [PacketFile('b.jpg', Uint8List.fromList([9, 8, 7]))]);
       };
-      await api.send('NHAN_DIEN', data: {'session_id': 5, 'bo_qua': null}, files: [UploadFile('frame', Uint8List.fromList([1, 2]), 'f.jpg')], public: true);
-      expect(received.text['du_lieu'], {'session_id': 5});
+      await api.send('NHAN_DIEN', data: {'session_id': 5, 'ghi_chu': null}, files: [UploadFile('frame', Uint8List.fromList([1, 2]), 'f.jpg')], public: true);
+      expect(received.text['du_lieu'], {'session_id': 5, 'ghi_chu': null});
       expect(received.files.single.name, 'f.jpg');
       expect(received.files.single.bytes, [1, 2]);
       expect(await api.sendForFile('TAI_ANH'), [9, 8, 7]);
+    });
+
+    test('danh sach phan trang: bo o loc trong, doc tong so ban ghi', () async {
+      server.answer = (r) => {..._ok([r.text['du_lieu']]), 'tong_so': 41};
+      final page = await api.sendPage('DANH_SACH_PHIEN', data: {'q': '', 'class_id': null, 'limit': 20});
+      expect((page.total, page.items.single['limit'], page.items.single.length), (41, 20, 1));
     });
 
     test('nhieu lenh cung luc dung chung mot ket noi, ghep dung cau tra loi', () async {

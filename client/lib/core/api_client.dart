@@ -91,9 +91,9 @@ class ApiClient {
           {Map<String, dynamic>? data, List<UploadFile> files = const [], bool public = false}) async =>
       (await _exchange(command, data, files, public)).text['du_lieu'];
 
-  /// Lenh tra ve danh sach co phan trang.
+  /// Lenh tra ve danh sach co phan trang; o loc de trong khong gui len server.
   Future<PageResult<Map<String, dynamic>>> sendPage(String command, {Map<String, dynamic>? data}) async {
-    final text = (await _exchange(command, data, const [], false)).text;
+    final text = (await _exchange(command, withoutEmpty(data), const [], false)).text;
     final items = (text['du_lieu'] as List<dynamic>).cast<Map<String, dynamic>>();
     return PageResult(items, text['tong_so'] as int? ?? items.length);
   }
@@ -101,6 +101,10 @@ class ApiClient {
   /// Lenh tra ve mot tep (anh bang chung, tep Excel...).
   Future<Uint8List> sendForFile(String command, {Map<String, dynamic>? data}) async =>
       (await _exchange(command, data, const [], false)).files.single.bytes;
+
+  /// Bo cac o loc de trong. Chi dung cho lenh tra cuu: voi lenh sua, null la "xoa trong truong nay".
+  static Map<String, dynamic> withoutEmpty(Map<String, dynamic>? filters) =>
+      {for (final e in (filters ?? const <String, dynamic>{}).entries) if (e.value != null && e.value != '') e.key: e.value};
 
   Future<Packet> _exchange(String command, Map<String, dynamic>? data, List<UploadFile> files, bool public) async {
     try {
@@ -122,7 +126,7 @@ class ApiClient {
 
   Future<Packet> _request(String command, Map<String, dynamic>? data, List<UploadFile> files) => _socket.send(
         command,
-        data: data == null ? null : Map.fromEntries(data.entries.where((e) => e.value != null && e.value != '')),
+        data: data,
         files: [for (final f in files) PacketFile(f.filename, f.bytes)],
       );
 
