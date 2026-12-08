@@ -4,7 +4,7 @@
   - Mot lich hoc bat dau ngay bay gio, de mo phien duoc lap tuc (du lieu mau chi co lich sang thu 2).
   - Khuon mat cua sv01 lay tu tep anh hoac webcam, duyet san.
 
-Chi THEM du lieu (lop demo, khuon mat cua sv01), khong sua hay xoa du lieu khac.
+Chi dung toi lop demo va khuon mat cua sv01, khong sua hay xoa du lieu khac.
 
     python tools/chuan_bi_demo.py                       chi tao lop va lich hoc
     python tools/chuan_bi_demo.py --anh mat_toi.jpg     kem khuon mat tu tep anh
@@ -51,19 +51,19 @@ def ensure_class(db) -> models.Class:
 
 
 def ensure_schedule(db, clazz: models.Class) -> models.Schedule:
-    """Lich hom nay con mo phien duoc: dang trong gio va chua co phien nao trong ngay."""
+    """Buoi hoc 2 gio bat dau tu bay gio. Buoi demo chua mo phien lan nao thi tinh gio lai, de quet
+    trong 15 phut toi duoc ghi "co mat"; buoi da dung thi giu nguyen va them buoi moi."""
     now = datetime.now()
-    for schedule in db.query(models.Schedule).filter_by(class_id=clazz.id, weekday=now.weekday()):
-        used = db.query(models.AttendanceSession).filter_by(
-            schedule_id=schedule.id, session_date=now.date()).first()
-        if used is None and schedule.start_time <= now.time() < schedule.end_time:
-            return schedule
+    schedule = (db.query(models.Schedule)
+                .filter_by(class_id=clazz.id, weekday=now.weekday(), room="DEMO")
+                .filter(~db.query(models.AttendanceSession)
+                        .filter_by(schedule_id=models.Schedule.id).exists()).first())
+    if schedule is None:
+        schedule = models.Schedule(class_id=clazz.id, weekday=now.weekday(), room="DEMO")
+        db.add(schedule)
     end = now + timedelta(hours=2)
-    schedule = models.Schedule(
-        class_id=clazz.id, weekday=now.weekday(), start_time=now.time().replace(second=0, microsecond=0),
-        end_time=end.time().replace(second=0, microsecond=0) if end.date() == now.date() else time(23, 59),
-        room="DEMO")
-    db.add(schedule)
+    schedule.start_time = now.time().replace(second=0, microsecond=0)
+    schedule.end_time = end.time().replace(second=0, microsecond=0) if end.date() == now.date() else time(23, 59)
     db.commit()
     return schedule
 
