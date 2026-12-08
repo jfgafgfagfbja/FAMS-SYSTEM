@@ -15,7 +15,7 @@ from app.modules.m03_training import class_repository, schedule_repository
 from app.modules.m04_learners.repositories import student_repository
 from app.repositories import leave_repository, session_repository
 from app.modules.m07_notifications.services import user_notify
-from app.services.attendance_stats import compute_class_attendance_stats
+from app.modules.m08_reports.attendance_stats import compute_class_attendance_stats
 from app.services.geo_service import resolve_geofence
 from app.services.mappers import room_label
 

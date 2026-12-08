@@ -9,7 +9,7 @@ import '../../../core/roles.dart';
 import '../../../core/theme.dart';
 import '../../../models/models.dart';
 import '../../../widgets/common.dart';
-import '../../../features/office/overview_page.dart';
+import '../../m08_reports/views/overview_page.dart';
 import '../../m04_learners/views/children_page.dart';
 import '../../m03_training/views/week_schedule_page.dart' show selfCheckinTitle;
 import '../../../api/api.dart';

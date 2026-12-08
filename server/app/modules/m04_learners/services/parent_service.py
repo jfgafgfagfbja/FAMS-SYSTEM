@@ -10,7 +10,7 @@ from app.modules.m04_learners.repositories import parent_repository, student_rep
 from app.repositories.base import Page
 from app.modules.m01_auth import account_service
 from app.modules.m07_notifications.services import email_service
-from app.services import report_service
+from app.modules.m08_reports import report_service
 from app.modules.m04_learners.services.mappers import student_out
 
 

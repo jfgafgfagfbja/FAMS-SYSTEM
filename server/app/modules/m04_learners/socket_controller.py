@@ -6,7 +6,7 @@ from app.core.authz import STUDENT_MANAGERS
 from app.db.models import (FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_LECTURER, ROLE_PARENT,
                            ROLE_TRAINING)
 from app.modules.m04_learners.services import parent_service, student_service
-from app.services import report_service
+from app.modules.m08_reports import report_service
 from app.socket_server.registry import Context, PageFilter, Reply, command, only
 
 STUDENT_LIST_VIEWERS = (ROLE_ADMIN, ROLE_TRAINING, ROLE_AFFAIRS, *FACULTY_ROLES, ROLE_LECTURER)

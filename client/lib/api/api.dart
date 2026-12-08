@@ -18,7 +18,7 @@ import '../modules/m09_audit/controllers/audit_logs_api.dart';
 import 'attendance_api.dart';
 import '../modules/m04_learners/controllers/learners_api.dart';
 import '../modules/m05_faces/controllers/faces_api.dart';
-import 'report_api.dart';
+import '../modules/m08_reports/controllers/report_api.dart';
 import '../modules/m03_training/controllers/training_api.dart';
 
 // Lop API cua mo-dun da chuyen vao modules/mXX_<ten>/controllers/ van duoc export o day,
@@ -30,7 +30,7 @@ export '../modules/m09_audit/controllers/audit_logs_api.dart';
 export 'attendance_api.dart';
 export '../modules/m04_learners/controllers/learners_api.dart';
 export '../modules/m05_faces/controllers/faces_api.dart';
-export 'report_api.dart';
+export '../modules/m08_reports/controllers/report_api.dart';
 export '../modules/m03_training/controllers/training_api.dart';
 
 extension FamsApi on ApiClient {

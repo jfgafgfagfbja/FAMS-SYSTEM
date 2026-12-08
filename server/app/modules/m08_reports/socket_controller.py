@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from app import schemas
 from app.core.authz import OVERVIEW_VIEWERS
 from app.core.transport import ReceivedFile
-from app.services import report_service
+from app.modules.m08_reports import report_service
 from app.socket_server.registry import Context, Reply, command
 
 
