@@ -5,7 +5,7 @@ from app import schemas
 from app.core.authz import FACE_REVIEWERS
 from app.core.exceptions import BadRequestError
 from app.db.models import ROLE_STUDENT
-from app.services import face_data_service, face_service
+from app.modules.m05_faces.services import face_data_service, face_service
 from app.socket_server.registry import Context, command, only
 
 STUDENT_ONLY = (ROLE_STUDENT,)

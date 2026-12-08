@@ -24,7 +24,7 @@ Cổng mặc định (khác bản FAMS gốc để chạy song song được):
 
 - Docker Desktop / Docker Engine + Compose v2.
 - Cách A thêm: Python 3.10–3.11, Flutter 3.47 (Dart 3.13).
-- Lần đầu nhận diện khuôn mặt, server tự tải model InsightFace `buffalo_l` (~300 MB) vào volume `insightface`.
+- Dev mặc định dùng InsightFace `buffalo_l`; Render đặt `FACE_MODEL=buffalo_s` cho giới hạn RAM 512 MB và tải model trong lúc build Docker.
 - Camera trên trình duyệt chỉ hoạt động trên **HTTPS hoặc localhost**.
 
 ## 3. Cách A — dev tách rời

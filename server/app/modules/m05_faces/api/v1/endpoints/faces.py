@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.authz import FACE_REVIEWERS
 from app.db import models
 from app.db.models import ROLE_STUDENT
-from app.services import face_data_service
+from app.modules.m05_faces.services import face_data_service
 
 router = APIRouter(prefix="/faces", tags=["faces"])
 # Duyet / tu choi khuon mat: chi Phong Cong tac SV.

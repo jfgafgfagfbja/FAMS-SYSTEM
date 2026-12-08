@@ -8,7 +8,7 @@ import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../models/models.dart';
-import '../../widgets/camera_capture.dart';
+import '../../modules/m05_faces/views/camera_capture.dart';
 import '../../widgets/common.dart';
 import '../../api/api.dart';
 

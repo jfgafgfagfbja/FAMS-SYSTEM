@@ -38,3 +38,5 @@ services:
         value: Asia/Ho_Chi_Minh
       - key: LOG_LEVEL
         value: INFO
+      - key: FACE_MODEL
+        value: buffalo_s

@@ -1,7 +1,7 @@
 /// MOD-05 Khuon mat: dang ky anh, P.CTSV duyet, sinh vien tu quan ly du lieu cua minh.
 library;
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 class FacesApi {
   const FacesApi(this._c);
