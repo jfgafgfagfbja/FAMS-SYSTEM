@@ -83,8 +83,7 @@ Test-NetConnection 192.168.1.96 -Port 9999
 
 **Sau buổi demo:** mở cửa sổ lệnh quyền admin, chạy `mo_tuong_lua.bat xoa` để đóng cổng.
 
-**Chỉ thao tác trong luồng chính** cho tới khi TV2–TV5 chuyển xong mô-đun. Trang chưa chuyển sẽ báo *"Chức năng này chưa được
-chuyển sang kết nối socket"*.
+Mọi chức năng đều chạy qua socket, nên sau luồng chính có thể mở thêm các trang khác để minh họa phân hệ.
 
 ## 6. Build lại client (khi có thay đổi)
 

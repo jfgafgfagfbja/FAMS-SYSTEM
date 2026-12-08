@@ -11,22 +11,32 @@
 |---|---|
 | Model | `models.py`; repositories truy cap CSDL |
 | View | `schemas.py` (unit/staff and location/room payloads); client `views/` |
-| Controller | `controllers/*_controller.py`; client `controllers/catalog_api.dart` |
+| Controller | `socket_controller.py`; client `controllers/catalog_api.dart` |
 | Nghiep vu | `services/` |
 
-## API
+## Lệnh socket (17)
 
-| Method | Duong dan | Chuc nang |
-|---|---|---|
-| GET, POST | `/api/v1/units` | Liet ke / tao don vi |
-| PATCH, DELETE | `/api/v1/units/{unit_id}` | Cap nhat / xoa don vi |
-| GET, POST | `/api/v1/staff` | Tim kiem / tao can bo |
-| PATCH, DELETE | `/api/v1/staff/{staff_id}` | Cap nhat / xoa can bo |
-| GET, POST | `/api/v1/locations` | Liet ke / tao dia diem |
-| PATCH, DELETE | `/api/v1/locations/{location_id}` | Cap nhat / xoa dia diem |
-| GET | `/api/v1/rooms`, `/api/v1/rooms/buildings` | Liet ke / loc phong va toa nha |
-| POST | `/api/v1/rooms` | Tao phong hoc |
-| PATCH, DELETE | `/api/v1/rooms/{room_id}` | Cap nhat / xoa phong hoc |
+Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code bằng `tools/sinh_bang_lenh.py`; dấu `?` là trường không bắt buộc.
+
+| Lệnh | Chức năng | Dữ liệu gửi | Ai gọi được |
+|---|---|---|---|
+| `DANH_SACH_DON_VI` | Danh sách đơn vị | `type`? | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Ban ngành, Giảng viên |
+| `THEM_DON_VI` | Thêm đơn vị | `code`, `name`, `type` | Quản trị viên |
+| `SUA_DON_VI` | Sửa mã, tên đơn vị | `unit_id`, `code`?, `name`? | Quản trị viên |
+| `XOA_DON_VI` | Xóa đơn vị chưa dùng | `unit_id` | Quản trị viên |
+| `DANH_SACH_CAN_BO` | Tìm cán bộ | `q`?, `limit`?, `offset`?, `unit_id`? | Quản trị viên |
+| `THEM_CAN_BO` | Thêm tài khoản cán bộ | `email`, `password`, `full_name`, `unit_id`, `position`?, `faculty_leader`? | Quản trị viên |
+| `SUA_CAN_BO` | Sửa hồ sơ cán bộ | `staff_id`, `full_name`?, `unit_id`?, `position`?, `faculty_leader`? | Quản trị viên |
+| `XOA_CAN_BO` | Xóa cán bộ | `staff_id` | Quản trị viên |
+| `DANH_SACH_DIA_DIEM` | Danh sách địa điểm điểm danh | – | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
+| `THEM_DIA_DIEM` | Thêm địa điểm | `code`, `name`, `latitude`, `longitude`, `radius_m`?, `is_default`? | Quản trị viên, P. Đào tạo |
+| `SUA_DIA_DIEM` | Sửa địa điểm, tọa độ, bán kính | `location_id`, `code`?, `name`?, `latitude`?, `longitude`?, `radius_m`?, `is_default`? | Quản trị viên, P. Đào tạo |
+| `XOA_DIA_DIEM` | Xóa địa điểm | `location_id` | Quản trị viên, P. Đào tạo |
+| `DANH_SACH_PHONG` | Tìm phòng học | `location_id`?, `building`?, `q`?, `only_active`? | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
+| `DANH_SACH_TOA_NHA` | Danh sách tòa nhà | – | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Giảng viên |
+| `THEM_PHONG` | Thêm phòng học | `code`, `name`, `location_id`, `building`?, `floor`?, `capacity`?, `latitude`?, `longitude`?, `radius_m`?, `is_active`? | Quản trị viên, P. Đào tạo |
+| `SUA_PHONG` | Sửa phòng học | `room_id`, `code`?, `name`?, `location_id`?, `building`?, `floor`?, `capacity`?, `latitude`?, `longitude`?, `radius_m`?, `is_active`? | Quản trị viên, P. Đào tạo |
+| `XOA_PHONG` | Xóa phòng chưa xếp lịch | `room_id` | Quản trị viên, P. Đào tạo |
 
 ## Bang co so du lieu
 

@@ -11,17 +11,19 @@
 |---|---|
 | Model | `models.py`; `repositories/` |
 | View | `schemas.py`; client `views/` |
-| Controller | `controllers/notifications_controller.py`; client `controllers/notifications_api.dart` |
+| Controller | `socket_controller.py`; client `controllers/notifications_api.dart` |
 | Nghiep vu | `services/` |
 
-## API
+## Lệnh socket (4)
 
-| Method | Duong dan | Chuc nang |
-|---|---|---|
-| GET | `/api/v1/notifications` | Hop thu cua nguoi dung dang nhap |
-| GET | `/api/v1/notifications/unread-count` | So thong bao chua doc |
-| POST | `/api/v1/notifications/read-all` | Danh dau da doc tat ca |
-| POST | `/api/v1/notifications/{notification_id}/read` | Danh dau da doc mot muc |
+Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code bằng `tools/sinh_bang_lenh.py`; dấu `?` là trường không bắt buộc.
+
+| Lệnh | Chức năng | Dữ liệu gửi | Ai gọi được |
+|---|---|---|---|
+| `DANH_SACH_THONG_BAO` | Hộp thư thông báo của mình | `unread_only`?, `limit`? | Mọi tài khoản |
+| `SO_THONG_BAO_CHUA_DOC` | Số thông báo chưa đọc | – | Mọi tài khoản |
+| `DOC_THONG_BAO` | Đánh dấu đã đọc một thông báo | `notification_id` | Mọi tài khoản |
+| `DOC_TAT_CA_THONG_BAO` | Đánh dấu đã đọc tất cả | – | Mọi tài khoản |
 
 ## Bang co so du lieu
 

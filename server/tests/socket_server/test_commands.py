@@ -10,6 +10,7 @@ from app.modules.m02_catalog.socket_controller import UnitUpdateData
 from app.schemas import UnitUpdate
 from app.socket_server.registry import COMMANDS, only
 from tests.socket_client import ROUTES
+from tools import sinh_bang_lenh
 
 PUBLIC = {"KIEM_TRA_KET_NOI", "DANG_NHAP", "KHOI_PHUC_PHIEN", "LAM_MOI_PHIEN", "QUEN_MAT_KHAU",
           "DAT_LAI_MAT_KHAU"}
@@ -128,3 +129,11 @@ def test_delete_an_unused_faculty(connect, seed):
     assert admin.ok("XOA_DON_VI", {"unit_id": unit["id"]}) == {"ok": True}
     [log] = admin.ok("NHAT_KY_HE_THONG", {"action": "unit.delete"})
     assert (log["target_id"], log["target_label"]) == (unit["id"], "K-THU - Khoa Thu")
+
+
+def test_module_readmes_list_the_current_commands():
+    """Sua lenh xong ma quen chay tools/sinh_bang_lenh.py thi test nay bao."""
+    assert set(sinh_bang_lenh.MO_TA) == set(COMMANDS)
+    for module in {c.handler.__module__.split(".")[2] for c in COMMANDS.values()}:
+        path, current, expected = sinh_bang_lenh.updated(module)
+        assert current == expected, path

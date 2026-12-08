@@ -13,8 +13,8 @@
 | `models.py` | **Model** | `User`, `RefreshToken`, `RevokedToken`, `PasswordReset` + hằng số vai trò `ROLE_*` |
 | `repository.py` | Model (truy cập dữ liệu) | Truy vấn `users`, OTP, refresh token, dọn dữ liệu khi xóa tài khoản |
 | `schemas.py` | **View** (dữ liệu vào / ra JSON) | `Token`, `MeOut`, `RefreshRequest`, `LogoutRequest`, `ForgotPasswordRequest`, `ResetPasswordRequest`, `ChangePasswordRequest` |
-| `controller.py` | **Controller** | Router `/api/v1/auth/*` – chỉ nhận request, gọi service |
-| `health_controller.py`, `media_controller.py` | Controller | `GET /`, `GET /api/v1/health`, `GET /api/v1/evidence/...` |
+| `socket_controller.py` | **Controller** | Nhận lệnh từ client qua socket, kiểm tra dữ liệu, gọi service |
+| `controller.py`, `health_controller.py`, `media_controller.py` | Bản HTTP cũ | Server socket không dùng |
 | `service.py` | Nghiệp vụ | Đăng nhập (khóa tạm sau 5 lần sai / 5 phút), refresh, OTP, đổi mật khẩu, `me` |
 | `account_service.py` | Nghiệp vụ dùng chung | Tạo / xóa tài khoản cho cán bộ, giảng viên, sinh viên, phụ huynh (MOD-02, 03, 04 gọi) |
 | `media_service.py` | Nghiệp vụ | Kiểm chữ ký, hạn URL ảnh |
@@ -23,19 +23,22 @@ Client: `client/lib/modules/m01_auth/` – `controllers/auth_controller.dart` (t
 (đăng nhập, quên / đặt lại mật khẩu, tài khoản, splash). Test: `server/tests/m01_auth/`, `client/test/login_page_test.dart`,
 `client/test/change_password_test.dart`.
 
-## API (10)
+## Lệnh socket (10)
 
-| Method | Đường dẫn | Xác thực |
-|---|---|---|
-| POST | `/api/v1/auth/login` | — (form `username`, `password`) |
-| POST | `/api/v1/auth/refresh` | — |
-| POST | `/api/v1/auth/logout` | Bearer |
-| POST | `/api/v1/auth/change-password` | Bearer |
-| POST | `/api/v1/auth/forgot-password` | — |
-| POST | `/api/v1/auth/reset-password` | — |
-| GET | `/api/v1/auth/me` | Bearer |
-| GET | `/`, `/api/v1/health` | — |
-| GET | `/api/v1/evidence/{file_path}?exp=&sig=` | URL có chữ ký |
+Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code bằng `tools/sinh_bang_lenh.py`; dấu `?` là trường không bắt buộc.
+
+| Lệnh | Chức năng | Dữ liệu gửi | Ai gọi được |
+|---|---|---|---|
+| `KIEM_TRA_KET_NOI` | Kiểm tra server còn phục vụ | – | Chưa cần đăng nhập |
+| `DANG_NHAP` | Đăng nhập, gắn kết nối với người dùng | `email`, `password` | Chưa cần đăng nhập |
+| `KHOI_PHUC_PHIEN` | Đăng nhập lại bằng token sau khi rớt mạng | `access_token` | Chưa cần đăng nhập |
+| `LAM_MOI_PHIEN` | Đổi token hết hạn lấy token mới | `refresh_token` | Chưa cần đăng nhập |
+| `DANG_XUAT` | Đăng xuất, thu hồi token | `refresh_token`? | Mọi tài khoản |
+| `THONG_TIN_TAI_KHOAN` | Thông tin tài khoản đang đăng nhập | – | Mọi tài khoản |
+| `DOI_MAT_KHAU` | Đổi mật khẩu, đăng xuất các phiên khác | `current_password`, `new_password` | Mọi tài khoản |
+| `QUEN_MAT_KHAU` | Gửi mã OTP qua email | `email` | Chưa cần đăng nhập |
+| `DAT_LAI_MAT_KHAU` | Đặt lại mật khẩu bằng OTP | `email`, `otp`, `new_password` | Chưa cần đăng nhập |
+| `TAI_ANH` | Tải ảnh bằng chứng (đường dẫn có chữ ký) → trả **tệp ảnh** | `path` | Mọi tài khoản |
 
 ## Bảng CSDL
 

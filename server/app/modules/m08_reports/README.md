@@ -13,12 +13,21 @@
 | :--- | :--- | :--- |
 | **Model** | `server/app/modules/m08_reports/` | • `reports_schemas.py`: Schema Pydantic cho báo cáo, thống kê chuyên cần, cảnh báo và xuất dữ liệu<br>*(Mô-đun không có bảng CSDL riêng, đọc/tổng hợp từ các bảng nghiệp vụ của hệ thống)* |
 | **View** | `client/lib/modules/m08_reports/views/` | • `reports_page.dart`: Giao diện báo cáo & xuất dữ liệu cho giảng viên/nhân sự<br>• `overview_page.dart`: Tổng quan thống kê phòng đào tạo / đơn vị<br>• `my_attendance_page.dart`: Xem chuyên cần cá nhân của sinh viên<br>• `child_attendance_page.dart`: Phụ huynh theo dõi chuyên cần của con |
-| **Controller** | • `server/app/modules/m08_reports/`<br>• `client/lib/modules/m08_reports/controllers/` | • **Server Controller:** `reports_controller.py`<br>• **Server Service & Repository:** `report_service.py`, `attendance_stats.py`, `report_repository.py`<br>• **Client Controller:** `report_api.dart` (`ReportsApi`) |
+| **Controller** | • `server/app/modules/m08_reports/`<br>• `client/lib/modules/m08_reports/controllers/` | • **Server Controller:** `socket_controller.py`<br>• **Server Service & Repository:** `report_service.py`, `attendance_stats.py`, `report_repository.py`<br>• **Client Controller:** `report_api.dart` (`ReportsApi`) |
 
 ---
 
-## 3. Danh sách API chính (`api/v1`)
-* Các endpoint báo cáo, thống kê chuyên cần, cảnh báo vắng và xuất báo cáo (Excel / dữ liệu tổng hợp) dưới tiền tố `/api/v1/reports/...` (xem chi tiết tại `docs/api/ENDPOINTS.md` và `docs/api/openapi.json`).
+## 3. Lệnh socket (5)
+
+Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code bằng `tools/sinh_bang_lenh.py`; dấu `?` là trường không bắt buộc.
+
+| Lệnh | Chức năng | Dữ liệu gửi | Ai gọi được |
+|---|---|---|---|
+| `BAO_CAO_LOP` | Tỉ lệ vắng của từng sinh viên trong lớp | `class_id` | Mọi tài khoản |
+| `CANH_BAO_VANG` | Sinh viên vượt ngưỡng vắng | `class_id` | Mọi tài khoản |
+| `XUAT_EXCEL` | Xuất bảng điểm danh → trả **tệp Excel** | `class_id`, `semester` | Mọi tài khoản |
+| `TONG_QUAN` | Thống kê theo học kỳ, theo Khoa | `semester`? | Quản trị viên, P. Đào tạo, P. CTSV, VP Khoa, Lãnh đạo Khoa, Ban ngành |
+| `BAO_CAO_CUA_TOI` | Tóm tắt chuyên cần theo lớp của mình | – | Mọi tài khoản |
 
 ---
 

@@ -11,14 +11,16 @@
 |---|---|
 | Model | `models.py` |
 | View | `schemas.py`; client `views/audit_logs_page.dart` |
-| Controller | `controllers/audit_logs_controller.py`; client `controllers/audit_logs_api.dart` |
+| Controller | `socket_controller.py`; client `controllers/audit_logs_api.dart` |
 | Nghiep vu | `services/audit.py`, `services/audit_log_service.py`; `repositories/` |
 
-## API
+## Lệnh socket (1)
 
-| Method | Duong dan | Chuc nang |
-|---|---|---|
-| GET | `/api/v1/audit-logs` | Loc va phan trang nhat ky (admin / lanh dao khoa) |
+Controller nhận lệnh: `socket_controller.py`. Bảng này sinh từ code bằng `tools/sinh_bang_lenh.py`; dấu `?` là trường không bắt buộc.
+
+| Lệnh | Chức năng | Dữ liệu gửi | Ai gọi được |
+|---|---|---|---|
+| `NHAT_KY_HE_THONG` | Tìm, lọc nhật ký thao tác | `q`?, `limit`?, `offset`?, `action`?, `success`?, `date_from`?, `date_to`? | Quản trị viên, Lãnh đạo Khoa |
 
 ## Bang co so du lieu
 

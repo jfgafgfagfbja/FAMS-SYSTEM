@@ -11,32 +11,29 @@ client/  Flutter (Web, Android, iOS) ── HTTPS/JSON /api/v1 ──►  server
                                                                 transaction, nhận diện
 ```
 
-> **Nhánh `tv1/socket-tcp`: client – server bằng socket TCP, không HTTP, không API.** Chạy: mở Docker Desktop → nhấp đúp
-> `chay_server.bat` (cửa sổ server hiện IP, cổng 9999, client đang kết nối, nhật ký gói tin) → `chuan_bi_demo.bat` →
-> `chay_client.bat`. Định dạng gói tin, bảng 102 lệnh, cách chuyển mô-đun và phần việc của từng người:
+> **Nhánh `tv1/socket-tcp`: client – server bằng socket TCP, không HTTP, không API.** Cả 102 lệnh của 9 mô-đun đã chạy qua
+> socket. Chạy: mở Docker Desktop → nhấp đúp `chay_server.bat` (cửa sổ server hiện IP, cổng 9999, client đang kết nối, nhật ký
+> gói tin) → `chuan_bi_demo.bat` → `chay_client.bat`. Kiến trúc, định dạng gói tin, bảng lệnh:
 > [docs/nhom/CHUYEN_SANG_SOCKET.md](docs/nhom/CHUYEN_SANG_SOCKET.md). Demo hai máy trong mạng LAN:
-> [docs/nhom/KICH_BAN_DEMO_LAN.md](docs/nhom/KICH_BAN_DEMO_LAN.md). Các mục bên dưới mô tả bản HTTP cũ, sẽ viết lại khi
-> cả nhóm chuyển xong.
+> [docs/nhom/KICH_BAN_DEMO_LAN.md](docs/nhom/KICH_BAN_DEMO_LAN.md). Các mục nói về HTTP, web, cloud trong tệp này là của bản cũ.
 
 ## Cấu trúc thư mục
 
 ```
 FAMS-SYSTEM/
 ├── client/                    Flutter — chỉ giao diện
-│   ├── lib/api/               lớp gọi API theo module (mỗi endpoint khai báo một lần)
-│   ├── lib/core/              ApiClient (token, tự làm mới, lỗi), cấu hình máy chủ, quyền hiển thị
-│   ├── lib/modules/           MVC theo mô-đun: mXX_<tên>/{models,controllers,views} (m01_auth, m10_shell đã chuyển)
-│   ├── lib/features/          các trang chưa chuyển sang modules/ · lib/widgets/ · lib/models/ · lib/router.dart
+│   ├── lib/api/api.dart       gom lớp gửi lệnh của các mô-đun
+│   ├── lib/core/              socket client, gói tin, khôi phục đăng nhập, quyền hiển thị
+│   ├── lib/modules/           MVC theo mô-đun: mXX_<tên>/{controllers,views}, đủ 10 mô-đun
+│   ├── lib/widgets/ · lib/models/ · lib/router.dart · windows/ · integration_test/
 │   ├── nginx.conf, Dockerfile bản web + proxy /api/ → server
 │   └── .env.example           API_BASE_URL (địa chỉ máy chủ)
 ├── server/                    FastAPI — toàn bộ nghiệp vụ
-│   ├── app/modules/           MVC theo mô-đun: mXX_<tên>/{models,repository,schemas,service,controller}.py + README
-│   │                          (m01_auth đã chuyển; MOD-02…09 do TV2–TV5 chuyển – docs/nhom/)
-│   ├── app/api/v1/endpoints/  controller của các mô-đun chưa chuyển
-│   ├── app/services/          nghiệp vụ theo module (+ nhận diện, GPS, đơn xin phép, nhật ký, thông báo)
-│   ├── app/repositories/      truy cập dữ liệu
-│   ├── app/schemas/ · app/db/ · app/core/ · app/jobs/
-│   ├── alembic/               16 migration · tests/ 277 test · tools/
+│   ├── socket_main.py         chạy server: mở socket, cửa sổ theo dõi
+│   ├── app/socket_server/     socket TCP, gói tin, bảng lệnh, cửa sổ server
+│   ├── app/modules/           MVC theo mô-đun: mXX_<tên>/ có models, repository, service, socket_controller, README
+│   ├── app/core/ · app/db/ · app/jobs/ · app/api/ (bản HTTP cũ, server socket không dùng)
+│   ├── alembic/               16 migration · tests/ 331 test · tools/
 │   └── .env.example
 ├── docs/                      phân tích, kiến trúc, API, CSDL, triển khai, báo cáo kiểm thử
 ├── scripts/                   sao lưu, khôi phục, nhập dữ liệu gốc, kiểm tra hợp đồng API, xuất OpenAPI/ERD
