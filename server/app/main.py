@@ -16,7 +16,7 @@ from app.core.logging import RequestContextMiddleware, setup_logging
 from app.core.rate_limit import limiter
 from app.db.database import init_db
 from app.jobs.scheduler import start_background_jobs, stop_background_jobs
-from app.services import antispoof_service
+from app.modules.m05_faces.services import antispoof_service
 # Hai module dang ky su kien SQLAlchemy khi duoc import (ghi nhat ky he thong, sinh thong bao
 # cho phu huynh). Import tuong minh o day de khong bao gio bi "rung" mat khi sap xep lai code.
 from app.modules.m09_audit.services import audit  # noqa: F401

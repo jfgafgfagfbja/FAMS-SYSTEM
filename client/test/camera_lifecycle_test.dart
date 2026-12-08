@@ -1,4 +1,4 @@
-import 'package:fams_app/widgets/camera_capture.dart';
+import 'package:fams_app/modules/m05_faces/views/camera_capture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

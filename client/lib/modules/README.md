@@ -14,7 +14,8 @@ mXX_<ten>/
 | `m01_auth/` – Xác thực và tài khoản | TV1 @jfgafgfagfbja | ✅ `controllers/auth_controller.dart`, `controllers/auth_api.dart` (lớp `AuthApi`), `views/` (5 trang) |
 | `m10_shell/` – Khung giao diện chung | TV1 @jfgafgfagfbja | ✅ `views/home_page.dart` (khung: `lib/core/`, `lib/widgets/`, `router.dart`, `app.dart`) |
 | `m02_catalog/`, `m07_notifications/`, `m09_audit/` | TV2 @nguyenthai9351-code | chưa – `lib/features/admin/` (units, staff, locations, rooms, audit_logs), `lib/features/parent/notifications_page`, `lib/widgets/notification_bell` |
-| `m04_learners/`, `m05_faces/` | TV3 @YNCoder205 | chưa – `lib/features/admin/`, `lib/features/student/`, `lib/features/parent/children_page`, `lib/widgets/` (consent_form, camera_capture) |
+| `m04_learners/` – Người học | TV3 @YNCoder205 | ✅ `views/`, `controllers/learners_api.dart` |
+| `m05_faces/` – Khuôn mặt | TV3 @YNCoder205 | ✅ `views/`, `controllers/faces_api.dart` |
 | `m06_attendance/` | TV4 @vuong557 | chưa – `lib/features/lecturer/`, `lib/features/student/self_checkin_page`, `lib/features/leave/`, `lib/widgets/` (attendance_views, evidence_image) |
 | `m03_training/`, `m08_reports/` | TV5 @dphu05 | chưa – `lib/features/admin/` (lecturers, classes, class_detail, schedules), `lib/features/schedule/`, `lib/features/lecturer/reports_page`, `lib/features/office/`, `lib/features/student/my_attendance_page`, `lib/features/parent/child_attendance_page` |
 
