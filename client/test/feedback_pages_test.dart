@@ -121,7 +121,7 @@ void main() {
   });
 
   testWidgets('noi dung vua doi tren may chu (409): tai lai va bo tick', (tester) async {
-    final api = _FakeApi()..failNextPost = ApiException('Noi dung da thay doi', statusCode: 409);
+    final api = _FakeApi()..failNextPost = ApiException('Noi dung da thay doi', code: ErrorCode.conflict);
     var done = 0;
     await tester.pumpWidget(_host(api, ConsentForm(studentId: 7, onDone: () async => done++), scroll: true));
     await tester.pumpAndSettle();

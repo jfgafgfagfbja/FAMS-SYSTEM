@@ -48,7 +48,7 @@ class _ConsentFormState extends State<ConsentForm> {
       if (!mounted) return;
       showSnack(context, e.message, error: true);
       // Noi dung vua doi tren may chu: tai lai de nguoi dung doc ban moi roi tick lai.
-      if (e.statusCode == 409) {
+      if (e.code == ErrorCode.conflict) {
         setState(() {
           _agree = false;
           _reloadKey++;

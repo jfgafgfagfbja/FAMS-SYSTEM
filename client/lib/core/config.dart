@@ -1,45 +1,39 @@
 import 'package:flutter/foundation.dart';
 
-/// Cau hinh dia chi may chu.
-///
-/// Client chi can biet DIA CHI MAY CHU (vd http://192.168.1.10:8100); duong dan API luon la
-/// [apiPrefix] (/api/v1) ghep phia sau - doi phien ban API chi sua mot cho nay.
-///
-/// Thu tu uu tien: dia chi nguoi dung tu nhap o man hinh dang nhap (luu trong TokenStorage)
-/// > --dart-define=API_BASE_URL=... > mac dinh theo nen tang:
-/// - Web (build production, phuc vu qua nginx): cung origin voi trang web.
-/// - Android emulator: 10.0.2.2 tro ve may dang chay server.
-/// - iOS simulator / khac: localhost.
+/// Dia chi socket cua server: IP (hoac ten may) + cong.
+@immutable
+class ServerAddress {
+  const ServerAddress(this.host, this.port);
+
+  static const defaultPort = 9999;
+
+  final String host;
+  final int port;
+
+  /// Doc "192.168.1.10:9999" hoac "192.168.1.10" (dung cong mac dinh). null neu khong hop le.
+  static ServerAddress? tryParse(String text) {
+    final match = RegExp(r'^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$').firstMatch(text.trim());
+    if (match == null) return null;
+    final port = int.parse(match[2] ?? '$defaultPort');
+    return port >= 1 && port <= 65535 ? ServerAddress(match[1]!, port) : null;
+  }
+
+  @override
+  String toString() => '$host:$port';
+
+  @override
+  bool operator ==(Object other) => other is ServerAddress && other.host == host && other.port == port;
+
+  @override
+  int get hashCode => Object.hash(host, port);
+}
+
+/// Thu tu uu tien: dia chi nguoi dung nhap o man hinh dang nhap (luu trong TokenStorage)
+/// > --dart-define=FAMS_SERVER=192.168.1.10:9999 > cung may (Android emulator: 10.0.2.2).
 class AppConfig {
-  static const apiPrefix = '/api/v1';
-  static const _definedUrl = String.fromEnvironment('API_BASE_URL');
+  static const _defined = String.fromEnvironment('FAMS_SERVER');
 
-  /// Dia chi may chu mac dinh (khong kem /api/v1).
-  static String defaultServerUrl() {
-    if (_definedUrl.isNotEmpty) return normalizeServer(_definedUrl);
-    if (kIsWeb) return normalizeServer('');
-    if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8100';
-    return 'http://localhost:8100';
-  }
-
-  /// Chuan hoa dia chi may chu: bo "/" cuoi va bo tien to API neu nguoi dung lo nhap kem
-  /// (/api/v1, hoac /api cua cach cau hinh cu); tren web, chuoi rong hoac duong dan tuong doi
-  /// duoc doi thanh URL day du theo origin hien tai de Dio va Image.network ghep cung mot cach.
-  static String normalizeServer(String url) {
-    var value = url.trim();
-    if (kIsWeb && (value.isEmpty || value.startsWith('/'))) {
-      value = Uri.base.resolve(value.isEmpty ? '/' : value).toString();
-    }
-    value = value.replaceAll(RegExp(r'/+$'), '');
-    for (final suffix in const [apiPrefix, '/api']) {
-      if (value.endsWith(suffix)) {
-        value = value.substring(0, value.length - suffix.length);
-        break;
-      }
-    }
-    return value.replaceAll(RegExp(r'/+$'), '');
-  }
-
-  /// Dia chi goc cua API = may chu + /api/v1.
-  static String apiBaseUrl(String serverUrl) => '${normalizeServer(serverUrl)}$apiPrefix';
+  static ServerAddress defaultServer() =>
+      ServerAddress.tryParse(_defined) ??
+      ServerAddress(defaultTargetPlatform == TargetPlatform.android ? '10.0.2.2' : '127.0.0.1', ServerAddress.defaultPort);
 }

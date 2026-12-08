@@ -7,17 +7,18 @@ class SessionsApi {
   const SessionsApi(this._c);
   final ApiClient _c;
 
-  Future<dynamic> list({Map<String, dynamic>? query}) => _c.get('/sessions', query: query);
-  Future<dynamic> get(Object id) => _c.get('/sessions/$id');
-  Future<dynamic> open({Object? data}) => _c.post('/sessions', data: data);
-  Future<dynamic> close(Object id) => _c.patch('/sessions/$id/close');
+  Future<dynamic> list({Map<String, dynamic>? query}) => _c.send('DANH_SACH_PHIEN', data: query);
+  Future<dynamic> get(Object id) => _c.send('XEM_PHIEN', data: {'session_id': id});
+  Future<dynamic> open({Map<String, dynamic>? data}) => _c.send('MO_PHIEN', data: data);
+  Future<dynamic> close(Object id) => _c.send('DONG_PHIEN', data: {'session_id': id});
   Future<dynamic> checkinInfo(Object id) => _c.get('/sessions/$id/checkin-info');
-  Future<dynamic> roster(Object id) => _c.get('/sessions/$id/roster');
-  Future<dynamic> recognize(Object id, {Map<String, Object?> fields = const {}, required List<UploadFile> files}) =>
-      _c.postMultipart('/sessions/$id/recognize', fields: fields, files: files);
+  Future<dynamic> roster(Object id) => _c.send('DANH_SACH_LOP_PHIEN', data: {'session_id': id});
+  Future<dynamic> recognize(Object id, {required List<UploadFile> files}) =>
+      _c.send('NHAN_DIEN', data: {'session_id': id}, files: files);
   Future<dynamic> selfCheckin(Object id, {Map<String, Object?> fields = const {}, required List<UploadFile> files}) =>
       _c.postMultipart('/sessions/$id/self-checkin', fields: fields, files: files);
-  Future<dynamic> manual(Object id, {Object? data}) => _c.post('/sessions/$id/manual', data: data);
+  Future<dynamic> manual(Object id, {Map<String, dynamic>? data}) =>
+      _c.send('XAC_NHAN_TAY', data: {'session_id': id, ...?data});
   Future<dynamic> records(Object id) => _c.get('/sessions/$id/records');
   Future<dynamic> updateRecord(Object sessionId, Object recordId, {Object? data}) =>
       _c.patch('/sessions/$sessionId/records/$recordId', data: data);

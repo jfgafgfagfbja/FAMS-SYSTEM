@@ -34,13 +34,15 @@ class AuthController extends ChangeNotifier {
     if (!api.hasSession) {
       status = AuthStatus.unauthenticated;
       notifyListeners();
+      // Noi san de man dang nhap hien ngay trang thai duong truyen; loi thi nguoi dung thay o do.
+      api.checkConnection().ignore();
       return;
     }
     try {
       me = await _fetchMe();
       status = AuthStatus.authenticated;
     } on ApiException catch (e) {
-      if (e.statusCode == 401) {
+      if (e.code == ErrorCode.unauthorized) {
         await api.clearSession();
         status = AuthStatus.unauthenticated;
       } else {

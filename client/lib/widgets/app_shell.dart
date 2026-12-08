@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../modules/m01_auth/controllers/auth_controller.dart';
+import '../core/api_client.dart';
 import '../core/roles.dart';
 import '../core/theme.dart';
 import 'common.dart';
+import 'connection_status.dart';
 import '../modules/m07_notifications/views/notification_bell.dart';
 
 class NavItem {
@@ -197,6 +199,7 @@ class AppShell extends StatelessWidget {
         ],
       ),
       actions: [
+        if (wide) ...[ConnectionStatus(api: context.read<ApiClient>(), compact: true), const SizedBox(width: 12)],
         NotificationBell(role: auth.role),
         const SizedBox(width: 4),
         _AccountMenu(auth: auth),

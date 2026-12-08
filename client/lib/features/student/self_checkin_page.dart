@@ -208,7 +208,7 @@ class _SelfCheckinPageState extends State<SelfCheckinPage>
           if (_shot != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Transform.flip(flipX: _camera.isFront && !kIsWeb, child: Image.memory(_shot!, fit: BoxFit.cover)),
+              child: Transform.flip(flipX: _camera.isFront, child: Image.memory(_shot!, fit: BoxFit.cover)),
             )
           else
             CameraPreviewBox(handle: _camera),

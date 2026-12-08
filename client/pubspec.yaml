@@ -1,5 +1,5 @@
 name: fams_app
-description: "FAMS - He thong diem danh bang khuon mat (Web, Android, iOS)"
+description: "FAMS - He thong diem danh bang khuon mat (client Windows, Android, iOS)"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,11 +34,11 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  dio: ^5.11.1
   go_router: ^18.0.1
   provider: ^6.1.5+1
   flutter_secure_storage: ^11.2.0
   camera: ^0.12.1
+  camera_windows: ^0.2.6
   geolocator: ^14.0.3
   intl: ^0.20.3
   fl_chart: ^1.2.0
@@ -51,6 +51,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # integration_test/: chay ung dung Windows that, thay camera va hop thoai chon tep.
+  integration_test:
+    sdk: flutter
+  camera_platform_interface: ^2.15.1
+  file_picker_platform_interface: ^4.4.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

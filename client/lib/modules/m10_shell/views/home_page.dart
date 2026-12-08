@@ -22,6 +22,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final role = context.watch<AuthController>().role;
     return switch (role) {
+      // Vua dang xuat: trang nay con nam duoi trong mot khung hinh truoc khi ve man dang nhap.
+      '' => const SizedBox.shrink(),
       Roles.student => const _StudentHome(),
       Roles.lecturer => const _LecturerHome(),
       Roles.parent => const ChildrenPage(),
@@ -188,7 +190,8 @@ class _LecturerHomeData {
 
   final List<TodaySchedule> today;
   final List<SessionDetail> openSessions;
-  final int warnedStudents;
+  /// null = khong tai duoc so lieu canh bao.
+  final int? warnedStudents;
 }
 
 class _LecturerHome extends StatefulWidget {
@@ -210,16 +213,19 @@ class _LecturerHomeState extends State<_LecturerHome> {
       api.sessions.list(query: {'status': 'open'}),
     ]);
     final warned = <int>{};
+    var warningsLoaded = true;
     for (final c in auth.me?.classes ?? const <ClassBrief>[]) {
       try {
         final rows = await api.reports.warnings(query: {'class_id': c.id}) as List<dynamic>;
         warned.addAll(rows.map((r) => (r as Json)['student_id'] as int));
-      } catch (_) {}
+      } catch (_) {
+        warningsLoaded = false;
+      }
     }
     return _LecturerHomeData(
       (results[0] as List<dynamic>).map((e) => TodaySchedule.fromJson(e as Json)).toList(),
       (results[1] as List<dynamic>).map((e) => SessionDetail.fromJson(e as Json)).toList(),
-      warned.length,
+      warningsLoaded ? warned.length : null,
     );
   }
 
@@ -275,9 +281,9 @@ class _LecturerHomeState extends State<_LecturerHome> {
                 StatCard(label: 'Phiên đang mở', value: '${data.openSessions.length}', icon: Icons.how_to_reg_outlined, onTap: () => context.go('/sessions')),
                 StatCard(
                   label: 'SV vượt ngưỡng vắng',
-                  value: '${data.warnedStudents}',
+                  value: '${data.warnedStudents ?? '—'}',
                   icon: Icons.warning_amber_rounded,
-                  color: data.warnedStudents > 0 ? AppColors.danger : AppColors.success,
+                  color: (data.warnedStudents ?? 0) > 0 ? AppColors.danger : AppColors.success,
                   onTap: () => context.go('/reports'),
                 ),
               ],

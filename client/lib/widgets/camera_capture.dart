@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -89,9 +91,19 @@ class CameraHandle {
     }
   }
 
+  /// Chup mot anh. Plugin luon ghi anh ra dia (tren Windows la thu muc Pictures cua nguoi dung) nen
+  /// doc xong phai xoa - khong de anh khuon mat sinh vien nam lai tren may.
   Future<Uint8List> capture() async {
     final file = await controller!.takePicture();
-    return file.readAsBytes();
+    try {
+      return await file.readAsBytes();
+    } finally {
+      try {
+        await File(file.path).delete();
+      } on FileSystemException {
+        // He dieu hanh tu don thu muc tam.
+      }
+    }
   }
 
   Future<void> dispose() async {
@@ -112,7 +124,7 @@ class CameraHandle {
 ///
 /// Khi nguoi dung chuyen sang app khac, nhan khoa may hoac nghe dien thoai, he dieu
 /// hanh thu hoi camera; neu khong dong roi mo lai thi luc quay lai man hinh se dung
-/// hinh (Android) hoac bao camera dang ban (iOS). Tren web trinh duyet tu lo nen bo qua.
+/// hinh (Android) hoac bao camera dang ban (iOS).
 ///
 /// Dung: `class _XState extends State<X> with WidgetsBindingObserver, CameraLifecycleMixin`
 /// va khai bao `CameraHandle get camera => _camera;`.
@@ -137,7 +149,8 @@ mixin CameraLifecycleMixin<T extends StatefulWidget> on State<T>, WidgetsBinding
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    if (kIsWeb) return;
+    // May ban: bam sang cua so khac (vd cua so server) khong lam mat camera nhu dien thoai.
+    if (defaultTargetPlatform == TargetPlatform.windows) return;
     switch (state) {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
@@ -211,7 +224,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 3 / 4,
+      aspectRatio: defaultTargetPlatform == TargetPlatform.windows ? 16 / 9 : 3 / 4,
       child: Container(
         decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.all(24),

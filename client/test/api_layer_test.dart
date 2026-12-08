@@ -6,11 +6,16 @@ import 'package:fams_app/core/config.dart';
 import 'package:fams_app/core/token_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ghi lai (dong tu, duong dan) ma lop API goi xuong ApiClient - khong goi mang.
+/// Ghi lai lenh socket (mo-dun da chuyen) hoac dong tu + duong dan (mo-dun chua chuyen) - khong goi mang.
 class _RecordingClient extends ApiClient {
   _RecordingClient() : super(storage: TokenStorage());
 
   final calls = <String>[];
+
+  @override
+  Future<dynamic> send(String command,
+          {Map<String, dynamic>? data, List<UploadFile> files = const [], bool public = false}) async =>
+      calls.add(data == null ? command : '$command $data');
 
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async => calls.add('GET $path');
@@ -43,37 +48,33 @@ class _RecordingClient extends ApiClient {
 }
 
 void main() {
-  group('AppConfig', () {
-    test('dia chi may chu duoc chuan hoa, API luon nam duoi /api/v1', () {
-      expect(AppConfig.apiPrefix, '/api/v1');
-      expect(AppConfig.normalizeServer(' http://10.0.0.5:8100/ '), 'http://10.0.0.5:8100');
-      // Nguoi dung lo nhap kem tien to API (ca dang cu /api) van ra dung dia chi may chu.
-      expect(AppConfig.normalizeServer('http://10.0.0.5:8100/api/v1/'), 'http://10.0.0.5:8100');
-      expect(AppConfig.normalizeServer('https://fams.example.edu.vn/api'), 'https://fams.example.edu.vn');
-      expect(AppConfig.apiBaseUrl('http://10.0.0.5:8100/'), 'http://10.0.0.5:8100/api/v1');
+  group('ServerAddress', () {
+    test('doc IP va cong, thieu cong thi dung 9999', () {
+      expect(ServerAddress.tryParse(' 192.168.1.10:6000 '), const ServerAddress('192.168.1.10', 6000));
+      expect(ServerAddress.tryParse('may-chu'), const ServerAddress('may-chu', 9999));
+      expect('${ServerAddress.tryParse('10.0.0.5')}', '10.0.0.5:9999');
     });
 
-    test('ApiClient tach dia chi may chu va dia chi API', () async {
-      final api = ApiClient(storage: TokenStorage());
-      expect(api.baseUrl, '${api.serverUrl}/api/v1');
-      expect(api.mediaUrl('/evidence/3/a.jpg?exp=1&sig=x'), '${api.serverUrl}/api/v1/evidence/3/a.jpg?exp=1&sig=x');
-      expect(api.mediaUrl(null), '');
+    test('tu choi dia chi web va cong sai', () {
+      for (final text in ['', 'http://10.0.0.5:8100', '10.0.0.5/api', '10.0.0.5:0', '10.0.0.5:70000', 'a b']) {
+        expect(ServerAddress.tryParse(text), isNull, reason: text);
+      }
     });
   });
 
-  test('moi phuong thuc cua lop API goi dung dong tu va duong dan', () async {
+  test('moi phuong thuc goi dung lenh socket (hoac duong dan cu neu chua chuyen)', () async {
     final c = _RecordingClient();
     const files = <UploadFile>[];
     final expected = <Future<dynamic> Function(), String>{
-      () => c.auth.me(): 'GET /auth/me',
-      () => c.auth.forgotPassword(): 'POST /auth/forgot-password',
-      () => c.auth.resetPassword(): 'POST /auth/reset-password',
+      () => c.auth.me(): 'THONG_TIN_TAI_KHOAN',
+      () => c.auth.forgotPassword(): 'QUEN_MAT_KHAU',
+      () => c.auth.resetPassword(): 'DAT_LAI_MAT_KHAU',
       () => c.units.list(): 'GET /units',
       () => c.units.update(2): 'PATCH /units/2',
       () => c.staff.delete(3): 'DELETE /staff/3',
       () => c.locations.create(): 'POST /locations',
       () => c.rooms.buildings(): 'GET /rooms/buildings',
-      () => c.lecturers.todaySchedules(): 'GET /lecturers/me/today-schedules',
+      () => c.lecturers.todaySchedules(): 'LICH_DAY_HOM_NAY',
       () => c.classes.page(): 'GET /classes',
       () => c.classes.enroll(1, 9): 'POST /classes/1/enroll/9',
       () => c.classes.unenroll(1, 9): 'DELETE /classes/1/enroll/9',
@@ -96,9 +97,11 @@ void main() {
       () => c.leaveRequests.approve(5): 'PATCH /leave-requests/5/approve',
       () => c.leaveRequests.reject(5): 'PATCH /leave-requests/5/reject',
       () => c.leaveRequests.acknowledge(5): 'POST /leave-requests/5/acknowledge',
-      () => c.sessions.open(): 'POST /sessions',
-      () => c.sessions.close(8): 'PATCH /sessions/8/close',
-      () => c.sessions.recognize(8, files: files): 'POST /sessions/8/recognize',
+      () => c.sessions.open(): 'MO_PHIEN',
+      () => c.sessions.close(8): 'DONG_PHIEN {session_id: 8}',
+      () => c.sessions.recognize(8, files: files): 'NHAN_DIEN {session_id: 8}',
+      () => c.sessions.roster(8): 'DANH_SACH_LOP_PHIEN {session_id: 8}',
+      () => c.sessions.manual(8, data: {'student_id': 3}): 'XAC_NHAN_TAY {session_id: 8, student_id: 3}',
       () => c.sessions.selfCheckin(8, files: files): 'POST /sessions/8/self-checkin',
       () => c.sessions.updateRecord(8, 20): 'PATCH /sessions/8/records/20',
       () => c.sessions.recordAudits(8, 20): 'GET /sessions/8/records/20/audits',

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart' show ResolutionPreset;
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -46,6 +47,9 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
 
   List<RecognizeResult> _results = const [];
   Size? _frameSize;
+
+  /// Anh chon tu tep dang hien thay cho camera (null = dang dung camera).
+  Uint8List? _photo;
   bool _flipOverlay = false;
   final Set<int> _spoofIds = {};
   final List<String> _recent = [];
@@ -79,9 +83,9 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
         _roster = (results[1] as List<dynamic>).map((e) => RosterEntry.fromJson(e as Json)).toList();
       });
       if (session.isOpen) {
-        // Camera lop hoc: mac dinh camera sau (dien thoai/tablet huong ve lop), web dung webcam.
-        await _camera.start(preferFront: kIsWeb, preset: ResolutionPreset.high);
-        _flipOverlay = _camera.isFront && !kIsWeb;
+        // Camera lop hoc: mac dinh camera sau (dien thoai/tablet huong ve lop), may ban dung webcam.
+        await _camera.start(preferFront: defaultTargetPlatform == TargetPlatform.windows, preset: ResolutionPreset.high);
+        _flipOverlay = _camera.isFront;
         if (mounted) setState(() {});
         _restartTimer();
       }
@@ -102,14 +106,50 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
   }
 
   Future<void> _tick() async {
-    if (_sending || _paused || !_camera.isReady || !mounted) return;
+    if (_sending || _paused || _photo != null || !_camera.isReady || !mounted) return;
     _sending = true;
     try {
-      final bytes = await _camera.capture();
+      await _recognize(await _camera.capture(), 'frame.jpg');
+    } catch (e) {
+      if (mounted) setState(() => _netError = 'Lỗi chụp ảnh: $e');
+    } finally {
+      _sending = false;
+    }
+  }
+
+  /// Gui mot tep anh co san thay cho camera. Server can thay sinh vien o du so anh xac nhan nen gui
+  /// lai cung anh cho toi khi khong con ai "dang xac nhan".
+  Future<void> _sendPhoto() async {
+    final picked = await FilePicker.pickFile(type: FileType.image);
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _photo = bytes;
+      _results = const [];
+      _frameSize = null;
+    });
+    while (_sending) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (!mounted) return;
+    _sending = true;
+    try {
+      do {
+        await _recognize(bytes, picked.name);
+      } while (mounted && _netError == null && _results.any((r) => r.status == 'confirming'));
+    } finally {
+      _sending = false;
+    }
+  }
+
+  /// Gui tep anh len server, ve ket qua nhan dien tra ve.
+  Future<void> _recognize(Uint8List bytes, String name) async {
+    try {
       final size = await _decodeSize(bytes);
       final data = await _api.sessions.recognize(
         widget.sessionId,
-        files: [UploadFile('frame', bytes, 'frame.jpg')],
+        files: [UploadFile('frame', bytes, name)],
       ) as List<dynamic>;
       final results = data.map((e) => RecognizeResult.fromJson(e as Json)).toList();
       if (!mounted) return;
@@ -126,17 +166,15 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
       if (results.any((r) => r.status == 'recognized')) await _reloadRoster();
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.statusCode == 400 || e.statusCode == 404) {
-        // Het han nhan diem danh / phien da dong o noi khac.
-        _timer?.cancel();
+      if (e.code == ErrorCode.badRequest || e.code == ErrorCode.notFound) {
+        // Het han nhan diem danh / phien da dong o noi khac / tep khong phai anh.
+        if (_photo == null) _timer?.cancel();
         setState(() => _netError = e.message);
       } else {
-        setState(() => _netError = '${e.message} — sẽ thử lại ở lần chụp sau');
+        setState(() => _netError = _photo == null ? '${e.message} — sẽ thử lại ở lần chụp sau' : e.message);
       }
     } catch (e) {
-      if (mounted) setState(() => _netError = 'Lỗi chụp/gửi ảnh: $e');
-    } finally {
-      _sending = false;
+      if (mounted) setState(() => _netError = 'Lỗi gửi ảnh: $e');
     }
   }
 
@@ -220,7 +258,7 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
         if (session.checkinDeadline != null) InfoLine(icon: Icons.timer_outlined, text: 'Nhận điểm danh tới ${fmtDateTime(session.checkinDeadline)}'),
         FilledButton.icon(
           onPressed: _closing ? null : _close,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.brand),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white),
           icon: const Icon(Icons.stop_circle_outlined),
           label: Text(_closing ? 'Đang đóng…' : 'Đóng phiên'),
         ),
@@ -230,14 +268,6 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
     final cameraPanel = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CameraPreviewBox(
-          handle: _camera,
-          showFaceGuide: false,
-          overlay: _frameSize == null
-              ? null
-              : CustomPaint(painter: _FacePainter(results: _results, frameSize: _frameSize!, flip: _flipOverlay)),
-        ),
-        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -263,12 +293,27 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
                   await _camera.switchCamera();
                   if (mounted) {
                     setState(() {
-                      _flipOverlay = _camera.isFront && !kIsWeb;
+                      _flipOverlay = _camera.isFront;
                       _results = const [];
                     });
                   }
                 },
                 icon: const Icon(Icons.cameraswitch_outlined),
+              ),
+            OutlinedButton.icon(
+              onPressed: _sendPhoto,
+              icon: const Icon(Icons.upload_file_outlined),
+              label: const Text('Gửi ảnh từ tệp'),
+            ),
+            if (_photo != null)
+              TextButton(
+                onPressed: () => setState(() {
+                  _photo = null;
+                  _results = const [];
+                  _frameSize = null;
+                  _netError = null;
+                }),
+                child: const Text('Quay lại camera'),
               ),
             FilterChip(
               label: const Text('Lật khung'),
@@ -277,6 +322,24 @@ class _AttendanceScanPageState extends State<AttendanceScanPage>
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        if (_photo case final photo?)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: CustomPaint(
+              foregroundPainter:
+                  _frameSize == null ? null : _FacePainter(results: _results, frameSize: _frameSize!, flip: false),
+              child: Image.memory(photo, fit: BoxFit.fitWidth, errorBuilder: (_, _, _) => const SizedBox(height: 120)),
+            ),
+          )
+        else
+          CameraPreviewBox(
+            handle: _camera,
+            showFaceGuide: false,
+            overlay: _frameSize == null
+                ? null
+                : CustomPaint(painter: _FacePainter(results: _results, frameSize: _frameSize!, flip: _flipOverlay)),
+          ),
         if (_netError != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_netError!, style: const TextStyle(color: AppColors.warning))),
         if (_results.isNotEmpty) ...[

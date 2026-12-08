@@ -7,6 +7,7 @@ import '../controllers/auth_controller.dart';
 import '../../../core/config.dart';
 import '../../../core/theme.dart';
 import '../../../widgets/common.dart';
+import '../../../widgets/connection_status.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -39,9 +40,9 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await context.read<AuthController>().login(_email.text.trim(), _password.text);
     } on ApiException catch (e) {
-      setState(() => _error = switch (e.statusCode) {
-            401 => 'Sai email hoặc mật khẩu.',
-            429 => 'Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.',
+      setState(() => _error = switch (e.code) {
+            ErrorCode.unauthorized => 'Sai email hoặc mật khẩu.',
+            ErrorCode.tooManyRequests => 'Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.',
             _ => e.message,
           });
     } finally {
@@ -54,14 +55,21 @@ class _LoginPageState extends State<LoginPage> {
     final value = await promptText(
       context,
       title: 'Địa chỉ máy chủ',
-      label: 'VD: http://192.168.1.10:8100 (để trống = mặc định)',
-      initialValue: api.serverUrl,
+      label: 'IP:cổng hiện trên cửa sổ server, VD 192.168.1.10:9999',
+      initialValue: '${api.server}',
       maxLines: 1,
-      confirmLabel: 'Lưu',
+      confirmLabel: 'Kết nối',
     );
-    if (value == null) return;
-    await api.setServerUrl(value == AppConfig.defaultServerUrl() ? null : value);
-    if (mounted) showSnack(context, 'Đã đặt máy chủ: ${api.serverUrl}');
+    if (value == null || !mounted) return;
+    final address = value.trim().isEmpty ? AppConfig.defaultServer() : ServerAddress.tryParse(value);
+    if (address == null) {
+      showSnack(context, 'Địa chỉ không hợp lệ. Nhập dạng IP:cổng, ví dụ 192.168.1.10:9999.', error: true);
+      return;
+    }
+    await api.setServer(address);
+    if (!mounted) return;
+    setState(() => _error = null);
+    await runAction(context, api.checkConnection, success: 'Đã kết nối máy chủ $address');
   }
 
   @override
@@ -94,11 +102,6 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text('FAMS', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-                            ),
-                            IconButton(
-                              tooltip: 'Cấu hình máy chủ',
-                              onPressed: _configureServer,
-                              icon: const Icon(Icons.settings_ethernet),
                             ),
                           ],
                         ),
@@ -149,6 +152,15 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 8),
                         TextButton(onPressed: () => context.go('/forgot-password'), child: const Text('Quên mật khẩu?')),
+                        const Divider(height: 24),
+                        Row(children: [
+                          Expanded(child: ConnectionStatus(api: context.read<ApiClient>())),
+                          TextButton.icon(
+                            onPressed: _configureServer,
+                            icon: const Icon(Icons.settings_ethernet, size: 18),
+                            label: const Text('Đổi máy chủ'),
+                          ),
+                        ]),
                       ],
                     ),
                   ),

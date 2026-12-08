@@ -1,20 +1,33 @@
-import 'package:dio/dio.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'config.dart';
+import 'packet.dart';
+import 'socket_client.dart';
 import 'token_storage.dart';
 
+/// Loi bao cho nguoi dung. [code] la ma loi server gui ve (xem [ErrorCode]), null khi loi duong truyen.
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.code});
 
   final String message;
-  final int? statusCode;
+  final String? code;
 
   @override
   String toString() => message;
 }
 
-/// 1 file gui kem request multipart.
+/// Ma loi trong goi tin tra loi (server/app/core/exceptions.py).
+abstract final class ErrorCode {
+  static const badRequest = 'bad_request';
+  static const unauthorized = 'unauthorized';
+  static const notFound = 'not_found';
+  static const conflict = 'conflict';
+  static const tooManyRequests = 'too_many_requests';
+}
+
+/// 1 tep gui kem lenh.
 class UploadFile {
   const UploadFile(this.field, this.bytes, this.filename);
 
@@ -23,7 +36,7 @@ class UploadFile {
   final String filename;
 }
 
-/// Ket qua trang danh sach co phan trang (tong so ban ghi lay tu header X-Total-Count).
+/// Ket qua trang danh sach co phan trang (tong so ban ghi lay tu truong "tong_so" cua goi tin).
 class PageResult<T> {
   const PageResult(this.items, this.total);
 
@@ -31,70 +44,119 @@ class PageResult<T> {
   final int total;
 }
 
-/// Client HTTP dung chung: gan access token, tu dong doi refresh token khi gap 401
-/// (moi luc chi 1 request doi token - QueuedInterceptorsWrapper xep hang cac loi),
-/// chuan hoa thong bao loi thanh [ApiException].
+/// Cua duy nhat de giao dien noi chuyen voi server: tu noi socket khi can, tu khoi phuc dang nhap
+/// sau khi rot mang, doi goi tin tra loi thanh du lieu hoac [ApiException].
 class ApiClient {
-  ApiClient({required this.storage}) {
-    _dio = Dio(BaseOptions(
-      baseUrl: _baseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 60),
-    ));
-    _dio.interceptors.add(QueuedInterceptorsWrapper(
-      onRequest: (options, handler) {
-        final token = _accessToken;
-        if (token != null && options.headers['Authorization'] == null) {
-          options.headers['Authorization'] = 'Bearer $token';
-        }
-        handler.next(options);
-      },
-      onError: _onError,
-    ));
-  }
+  ApiClient({required this.storage});
 
   final TokenStorage storage;
-  late final Dio _dio;
-  String _baseUrl = AppConfig.apiBaseUrl(AppConfig.defaultServerUrl());
+  final SocketClient _socket = SocketClient();
+  ServerAddress _server = AppConfig.defaultServer();
   String? _accessToken;
   String? _refreshToken;
 
-  /// Goi khi refresh token cung het han - AuthController dua nguoi dung ve man dang nhap.
+  /// Ket noi hien tai da gan voi nguoi dang dang nhap chua (moi ket noi moi phai gan lai).
+  bool _authenticated = false;
+  Future<void>? _resuming;
+
+  /// Goi khi phien dang nhap khong khoi phuc duoc - AuthController dua ve man dang nhap.
   VoidCallback? onSessionExpired;
 
-  /// Dia chi goc cua API (may chu + /api/v1) - Dio, anh bang chung ghep duong dan voi gia tri nay.
-  String get baseUrl => _baseUrl;
-
-  /// Dia chi may chu (khong kem /api/v1) - hien cho nguoi dung xem/sua.
-  String get serverUrl => _baseUrl.substring(0, _baseUrl.length - AppConfig.apiPrefix.length);
+  ValueListenable<LinkInfo> get link => _socket.link;
+  ServerAddress get server => _server;
   bool get hasSession => _accessToken != null;
 
   Future<void> init() async {
-    final savedUrl = await storage.read(TokenStorage.serverUrlKey);
-    if (savedUrl != null && savedUrl.isNotEmpty) {
-      _setBaseUrl(savedUrl);
-    }
+    final saved = await storage.read(TokenStorage.serverAddressKey);
+    _server = ServerAddress.tryParse(saved ?? '') ?? AppConfig.defaultServer();
     _accessToken = await storage.read(TokenStorage.accessTokenKey);
     _refreshToken = await storage.read(TokenStorage.refreshTokenKey);
   }
 
-  void _setBaseUrl(String url) {
-    _baseUrl = AppConfig.apiBaseUrl(url);
-    _dio.options.baseUrl = _baseUrl;
+  /// Doi may chu: dong ket noi cu, lan gui sau noi toi dia chi moi.
+  Future<void> setServer(ServerAddress server) async {
+    _socket.close();
+    _server = server;
+    await storage.write(TokenStorage.serverAddressKey, '$server');
   }
 
-  /// Doi may chu (vd chay app tren dien thoai that trong mang LAN). Rong = mac dinh.
-  /// Chi luu dia chi may chu; tien to /api/v1 do AppConfig ghep.
-  Future<void> setServerUrl(String? url) async {
-    final raw = (url ?? '').trim();
-    final value = raw.isEmpty ? '' : AppConfig.normalizeServer(raw);
-    await storage.write(TokenStorage.serverUrlKey, value.isEmpty ? null : value);
-    _setBaseUrl(value.isEmpty ? AppConfig.defaultServerUrl() : value);
+  /// Noi socket va hoi server con song khong.
+  Future<void> checkConnection() => send('KIEM_TRA_KET_NOI', public: true);
+
+  // ---------------- Gui lenh ----------------
+
+  /// Gui [command] kem du lieu / tep, tra ve "du_lieu" cua goi tin tra loi.
+  /// [public]: lenh dung duoc khi chua dang nhap.
+  Future<dynamic> send(String command,
+          {Map<String, dynamic>? data, List<UploadFile> files = const [], bool public = false}) async =>
+      (await _exchange(command, data, files, public)).text['du_lieu'];
+
+  /// Lenh tra ve danh sach co phan trang.
+  Future<PageResult<Map<String, dynamic>>> sendPage(String command, {Map<String, dynamic>? data}) async {
+    final text = (await _exchange(command, data, const [], false)).text;
+    final items = (text['du_lieu'] as List<dynamic>).cast<Map<String, dynamic>>();
+    return PageResult(items, text['tong_so'] as int? ?? items.length);
   }
 
-  Future<void> _saveTokens(Map<String, dynamic> data) async {
-    _accessToken = data['access_token'] as String?;
-    _refreshToken = (data['refresh_token'] as String?) ?? _refreshToken;
+  /// Lenh tra ve mot tep (anh bang chung, tep Excel...).
+  Future<Uint8List> sendForFile(String command, {Map<String, dynamic>? data}) async =>
+      (await _exchange(command, data, const [], false)).files.single.bytes;
+
+  Future<Packet> _exchange(String command, Map<String, dynamic>? data, List<UploadFile> files, bool public) async {
+    try {
+      if (!_socket.isConnected) _authenticated = false;
+      await _socket.connect(_server);
+      if (!public && !_authenticated && _accessToken != null) await _resume();
+      var reply = await _request(command, data, files);
+      if (!public && _accessToken != null && reply.text['ma_loi'] == ErrorCode.unauthorized) {
+        // Token het han giua chung: doi token moi roi gui lai dung mot lan.
+        _authenticated = false;
+        await _resume();
+        reply = await _request(command, data, files);
+      }
+      return _checked(reply);
+    } on LinkException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<Packet> _request(String command, Map<String, dynamic>? data, List<UploadFile> files) => _socket.send(
+        command,
+        data: data == null ? null : Map.fromEntries(data.entries.where((e) => e.value != null && e.value != '')),
+        files: [for (final f in files) PacketFile(f.filename, f.bytes)],
+      );
+
+  Packet _checked(Packet reply) {
+    if (reply.text['trang_thai'] == 'OK') return reply;
+    throw ApiException(reply.text['thong_bao'] as String? ?? 'Máy chủ báo lỗi.', code: reply.text['ma_loi'] as String?);
+  }
+
+  // ---------------- Phien dang nhap ----------------
+
+  /// Gan ket noi moi voi nguoi dang dang nhap: dung access token, het han thi doi bang refresh token.
+  /// Nhieu lenh cung cho thi chi khoi phuc mot lan.
+  Future<void> _resume() => _resuming ??= _doResume().whenComplete(() => _resuming = null);
+
+  Future<void> _doResume() async {
+    if (_authenticated) return;
+    var reply = await _request('KHOI_PHUC_PHIEN', {'access_token': _accessToken}, const []);
+    if (reply.text['ma_loi'] == ErrorCode.unauthorized && _refreshToken != null) {
+      reply = await _request('LAM_MOI_PHIEN', {'refresh_token': _refreshToken}, const []);
+      if (reply.text['trang_thai'] == 'OK') await _saveTokens(reply);
+    }
+    if (reply.text['ma_loi'] == ErrorCode.unauthorized) {
+      await clearSession();
+      onSessionExpired?.call();
+      throw ApiException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.', code: ErrorCode.unauthorized);
+    }
+    _checked(reply);
+    _authenticated = true;
+  }
+
+  Future<void> _saveTokens(Packet reply) async {
+    final token = reply.text['du_lieu'] as Map<String, dynamic>;
+    _accessToken = token['access_token'] as String?;
+    _refreshToken = (token['refresh_token'] as String?) ?? _refreshToken;
     await storage.write(TokenStorage.accessTokenKey, _accessToken);
     await storage.write(TokenStorage.refreshTokenKey, _refreshToken);
   }
@@ -102,189 +164,59 @@ class ApiClient {
   Future<void> clearSession() async {
     _accessToken = null;
     _refreshToken = null;
+    _authenticated = false;
     await storage.write(TokenStorage.accessTokenKey, null);
     await storage.write(TokenStorage.refreshTokenKey, null);
   }
 
-  Future<void> _onError(DioException err, ErrorInterceptorHandler handler) async {
-    final options = err.requestOptions;
-    final isAuthCall = options.path.startsWith('/auth/login') ||
-        options.path.startsWith('/auth/refresh') ||
-        options.path.startsWith('/auth/logout');
-    if (err.response?.statusCode != 401 || isAuthCall || options.extra['retried'] == true) {
-      return handler.next(err);
-    }
-
-    final sentHeader = options.headers['Authorization'] as String?;
-    final tokenAlreadyRotated = _accessToken != null && sentHeader != 'Bearer $_accessToken';
-    if (!tokenAlreadyRotated) {
-      final refreshToken = _refreshToken;
-      if (refreshToken == null) {
-        await _expireSession();
-        return handler.next(err);
-      }
-      try {
-        final refreshDio = Dio(BaseOptions(baseUrl: _baseUrl));
-        final resp = await refreshDio.post<Map<String, dynamic>>(
-          '/auth/refresh',
-          data: {'refresh_token': refreshToken},
-        );
-        await _saveTokens(resp.data!);
-      } catch (_) {
-        await _expireSession();
-        return handler.next(err);
-      }
-    }
-
-    options.extra['retried'] = true;
-    options.headers['Authorization'] = 'Bearer $_accessToken';
-    if (options.data is FormData) {
-      // FormData chi gui duoc 1 lan - tao ban sao de gui lai.
-      options.data = (options.data as FormData).clone();
-    }
-    try {
-      handler.resolve(await _dio.fetch<dynamic>(options));
-    } on DioException catch (retryError) {
-      handler.next(retryError);
-    }
+  Future<void> login(String email, String password) async {
+    await _saveTokens(await _exchange('DANG_NHAP', {'email': email, 'password': password}, const [], true));
+    _authenticated = true;
   }
-
-  Future<void> _expireSession() async {
-    final hadSession = _accessToken != null;
-    await clearSession();
-    if (hadSession) onSessionExpired?.call();
-  }
-
-  // ---------------- Goi API ----------------
-
-  Future<T> _guard<T>(Future<T> Function() call) async {
-    try {
-      return await call();
-    } on DioException catch (e) {
-      throw _toApiException(e);
-    }
-  }
-
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
-      _guard(() async => (await _dio.get<dynamic>(path, queryParameters: _clean(query))).data);
-
-  Future<PageResult<Map<String, dynamic>>> getPage(String path, {Map<String, dynamic>? query}) =>
-      _guard(() async {
-        final resp = await _dio.get<List<dynamic>>(path, queryParameters: _clean(query));
-        final items = (resp.data ?? const []).cast<Map<String, dynamic>>();
-        final total = int.tryParse(resp.headers.value('x-total-count') ?? '') ?? items.length;
-        return PageResult(items, total);
-      });
-
-  Future<dynamic> post(String path, {Object? data}) =>
-      _guard(() async => (await _dio.post<dynamic>(path, data: data)).data);
-
-  Future<dynamic> patch(String path, {Object? data}) =>
-      _guard(() async => (await _dio.patch<dynamic>(path, data: data)).data);
-
-  Future<dynamic> delete(String path) =>
-      _guard(() async => (await _dio.delete<dynamic>(path)).data);
-
-  Future<dynamic> postMultipart(
-    String path, {
-    Map<String, Object?> fields = const {},
-    required List<UploadFile> files,
-  }) =>
-      _guard(() async {
-        final form = FormData();
-        fields.forEach((key, value) {
-          if (value != null) form.fields.add(MapEntry(key, value.toString()));
-        });
-        for (final file in files) {
-          form.files.add(MapEntry(
-            file.field,
-            MultipartFile.fromBytes(file.bytes, filename: file.filename, contentType: DioMediaType('image', 'jpeg')),
-          ));
-        }
-        return (await _dio.post<dynamic>(path, data: form)).data;
-      });
-
-  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) => _guard(() async {
-        final resp = await _dio.get<List<int>>(
-          path,
-          queryParameters: _clean(query),
-          options: Options(responseType: ResponseType.bytes),
-        );
-        return Uint8List.fromList(resp.data ?? const []);
-      });
-
-  /// Dang nhap (form OAuth2) va luu token.
-  Future<void> login(String email, String password) => _guard(() async {
-        final resp = await _dio.post<Map<String, dynamic>>(
-          '/auth/login',
-          data: {'username': email, 'password': password},
-          options: Options(contentType: Headers.formUrlEncodedContentType),
-        );
-        await _saveTokens(resp.data!);
-      });
 
   /// Doi mat khau cua nguoi dang dang nhap. Server thu hoi moi phien cu va tra ve token moi
   /// cho chinh phien nay - phai luu ngay, neu khong lan goi sau se bi dang xuat.
-  Future<void> changePassword(String currentPassword, String newPassword) => _guard(() async {
-        final resp = await _dio.post<Map<String, dynamic>>(
-          '/auth/change-password',
-          data: {'current_password': currentPassword, 'new_password': newPassword},
-        );
-        await _saveTokens(resp.data!);
-      });
+  Future<void> changePassword(String currentPassword, String newPassword) async => _saveTokens(await _exchange(
+      'DOI_MAT_KHAU', {'current_password': currentPassword, 'new_password': newPassword}, const [], false));
 
   Future<void> logout() async {
     try {
-      await _dio.post<dynamic>('/auth/logout', data: {'refresh_token': _refreshToken});
+      await send('DANG_XUAT', data: {'refresh_token': _refreshToken});
     } catch (_) {
-      // Token het han/mat mang - van xoa phien cuc bo.
+      // Token het han / mat mang - van xoa phien cuc bo.
     }
     await clearSession();
   }
 
-  /// URL day du cua anh bang chung: API tra ve duong dan /evidence/...?exp=&sig=, anh duoc
-  /// phuc vu o /api/v1/evidence/... nen ghep voi [baseUrl].
-  String mediaUrl(String? path) {
-    if (path == null || path.isEmpty) return '';
-    if (path.startsWith('http')) return path;
-    return '$_baseUrl$path';
-  }
+  // ---------------- Anh bang chung ----------------
 
-  Map<String, dynamic>? _clean(Map<String, dynamic>? query) {
-    if (query == null) return null;
-    return Map.fromEntries(query.entries.where((e) => e.value != null && e.value != ''));
-  }
+  static const _maxCachedImages = 100;
+  final Map<String, Future<Uint8List>> _images = {};
 
-  ApiException _toApiException(DioException e) {
-    final response = e.response;
-    final code = response?.statusCode;
-    if (response == null) {
-      return ApiException('Không kết nối được máy chủ ($_baseUrl). Kiểm tra mạng hoặc địa chỉ máy chủ.');
-    }
+  /// Tai anh bang chung qua socket. [path] la duong dan co chu ky server gui kem du lieu diem danh.
+  Future<Uint8List> loadImage(String path) => _images.putIfAbsent(path, () {
+        if (_images.length >= _maxCachedImages) _images.remove(_images.keys.first);
+        final image = sendForFile('TAI_ANH', data: {'path': path});
+        // Loi thi bo khoi bo nho dem de lan sau tai lai.
+        image.then<void>((_) {}, onError: (Object _) {
+          _images.remove(path);
+        });
+        return image;
+      });
 
-    String? detail;
-    final data = response.data;
-    if (data is Map) {
-      final raw = data['detail'] ?? data['error'];
-      if (raw is String) {
-        detail = raw;
-      } else if (raw is List) {
-        detail = raw
-            .map((item) => item is Map ? (item['msg'] ?? '').toString().replaceFirst('Value error, ', '') : '$item')
-            .where((msg) => msg.isNotEmpty)
-            .join('; ');
-      }
-    }
+  // ---------------- Chuc nang chua chuyen sang socket ----------------
+  // Cac mo-dun cu con goi theo duong dan HTTP. Chuyen mo-dun nao thi doi loi goi sang send() /
+  // sendPage() / sendForFile(); khi khong con ai goi thi xoa ca nhom ham nay.
 
-    switch (code) {
-      case 401:
-        return ApiException(detail ?? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.', statusCode: code);
-      case 403:
-        return ApiException(detail ?? 'Bạn không có quyền thực hiện thao tác này.', statusCode: code);
-      case 429:
-        return ApiException(detail ?? 'Thao tác quá nhiều lần, vui lòng thử lại sau ít phút.', statusCode: code);
-      default:
-        return ApiException(detail ?? 'Máy chủ gặp lỗi (mã $code).', statusCode: code);
-    }
-  }
+  Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
+  Future<PageResult<Map<String, dynamic>>> getPage(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
+  Future<dynamic> post(String path, {Object? data}) => _notMigrated(path);
+  Future<dynamic> patch(String path, {Object? data}) => _notMigrated(path);
+  Future<dynamic> delete(String path) => _notMigrated(path);
+  Future<dynamic> postMultipart(String path, {Map<String, Object?> fields = const {}, required List<UploadFile> files}) =>
+      _notMigrated(path);
+  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) => _notMigrated(path);
+
+  Future<Never> _notMigrated(String path) async =>
+      throw ApiException('Chức năng này chưa được chuyển sang kết nối socket ($path).');
 }

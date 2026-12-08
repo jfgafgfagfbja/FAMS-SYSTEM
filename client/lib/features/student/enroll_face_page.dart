@@ -317,7 +317,7 @@ class _EnrollWizardState extends State<_EnrollWizard>
           if (_shot != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Transform.flip(flipX: _camera.isFront && !kIsWeb, child: Image.memory(_shot!)),
+              child: Transform.flip(flipX: _camera.isFront, child: Image.memory(_shot!)),
             )
           else
             CameraPreviewBox(handle: _camera),

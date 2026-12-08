@@ -11,7 +11,7 @@ class LecturersApi {
   Future<dynamic> create({Object? data}) => _c.post('/lecturers', data: data);
   Future<dynamic> update(Object id, {Object? data}) => _c.patch('/lecturers/$id', data: data);
   Future<dynamic> delete(Object id) => _c.delete('/lecturers/$id');
-  Future<dynamic> todaySchedules() => _c.get('/lecturers/me/today-schedules');
+  Future<dynamic> todaySchedules() => _c.send('LICH_DAY_HOM_NAY');
 }
 
 class ClassesApi {

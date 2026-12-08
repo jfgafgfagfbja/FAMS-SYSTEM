@@ -1,11 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Luu token va tuy chon nguoi dung. Android: Keystore, iOS: Keychain,
-/// Web: localStorage duoc ma hoa bang WebCrypto (xem flutter_secure_storage).
+/// Luu token va tuy chon nguoi dung. Windows: tep ma hoa bang DPAPI cua tai khoan Windows,
+/// Android: Keystore, iOS: Keychain (xem flutter_secure_storage).
 class TokenStorage {
   static const accessTokenKey = 'fams.access_token';
   static const refreshTokenKey = 'fams.refresh_token';
-  static const serverUrlKey = 'fams.server_url';
+  static const serverAddressKey = 'fams.server_address';
   static const themeModeKey = 'fams.theme_mode';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();

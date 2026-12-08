@@ -8,6 +8,7 @@ import '../../../core/roles.dart';
 import '../../../core/theme.dart';
 import '../../../models/models.dart';
 import '../../../widgets/common.dart';
+import '../../../widgets/connection_status.dart';
 import '../../../api/api.dart';
 
 class AccountPage extends StatelessWidget {
@@ -110,7 +111,7 @@ class AccountPage extends StatelessWidget {
         const SizedBox(height: 16),
         SectionCard(
           title: 'Kết nối',
-          child: InfoLine(icon: Icons.dns_outlined, text: 'Máy chủ: ${context.read<ApiClient>().serverUrl}'),
+          child: ConnectionStatus(api: context.read<ApiClient>()),
         ),
         const SizedBox(height: 16),
         FilledButton.tonalIcon(
