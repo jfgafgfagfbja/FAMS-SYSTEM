@@ -8,7 +8,7 @@ import pytest
 
 from app.core.security import hash_password
 from app.db import models
-from app.services import face_service
+from app.modules.m05_faces.services import face_service
 from tests.conftest import consent_body, auth_headers, login
 
 

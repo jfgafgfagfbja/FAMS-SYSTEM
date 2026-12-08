@@ -7,7 +7,7 @@ from app import schemas
 from app.core.authz import (ACADEMIC_MANAGERS, CLASS_EDITORS, CLASS_VIEWERS,
                             ENROLL_SCHEDULE_EDITORS)
 from app.db.models import FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_LECTURER, ROLE_TRAINING
-from app.services import class_service, lecturer_service, schedule_service
+from app.modules.m03_training import class_service, lecturer_service, schedule_service
 from app.socket_server.registry import Context, PageFilter, Reply, command, only
 
 LECTURER_LIST_VIEWERS = (ROLE_ADMIN, ROLE_TRAINING, *FACULTY_ROLES)

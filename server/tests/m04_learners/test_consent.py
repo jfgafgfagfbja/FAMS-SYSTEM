@@ -134,7 +134,7 @@ def test_class_scan_never_matches_student_without_consent(db_session, seed, monk
 
     from app.core.config import settings
     from app.db import models
-    from app.services import face_service
+    from app.modules.m05_faces.services import face_service
 
     vec = np.ones(512, dtype=np.float32) / np.sqrt(512)
     db_session.add(models.FaceEmbedding(student_id=seed["sv1_id"], embedding=vec.tolist(),

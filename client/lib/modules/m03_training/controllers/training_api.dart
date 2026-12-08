@@ -1,7 +1,7 @@
 /// MOD-03 Dao tao: giang vien, lop hoc phan, ghi danh, lich hoc.
 library;
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 class LecturersApi {
   const LecturersApi(this._c);

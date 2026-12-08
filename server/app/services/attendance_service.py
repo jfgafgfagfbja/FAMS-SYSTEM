@@ -17,8 +17,10 @@ from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.core.transport import IncomingFile
 from app.db import models
 from app.db.models import ROLE_AFFAIRS, ROLE_FACULTY_LEADER
-from app.repositories import class_repository, session_repository, student_repository
-from app.services import face_service
+from app.modules.m03_training import class_repository
+from app.modules.m04_learners.repositories import student_repository
+from app.repositories import session_repository
+from app.modules.m05_faces.services import face_service
 from app.services.geo_service import check_checkin_location, resolve_geofence
 from app.services.session_service import _confirm_counts, ensure_accepting_checkins, get_or_404
 

@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.core.config import settings                      # noqa: E402
 from app.db import models                                 # noqa: E402
 from app.db.database import SessionLocal                  # noqa: E402
-from app.services import antispoof_service, face_service  # noqa: E402
+from app.modules.m05_faces.services import antispoof_service, face_service  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[2]
 FILE_KET_QUA = GOC / "baocao" / "auto" / "bang-hieu-nang.tex"

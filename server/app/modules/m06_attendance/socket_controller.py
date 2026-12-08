@@ -11,7 +11,8 @@ from app import schemas
 from app.core.authz import CLASS_VIEWERS, LEAVE_REVIEWERS, LEAVE_VIEWERS
 from app.core.exceptions import BadRequestError
 from app.db.models import ROLE_ADMIN, ROLE_LECTURER, ROLE_STUDENT
-from app.services import attendance_service, face_service, leave_service, session_service
+from app.modules.m05_faces.services import face_service
+from app.services import attendance_service, leave_service, session_service
 from app.services.attendance_service import EXCUSE_EDITORS
 from app.socket_server.registry import Context, command, only
 

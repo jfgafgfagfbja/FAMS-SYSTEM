@@ -6,7 +6,7 @@ from app.core.authz import filter_lecturers, validate_faculty_id
 from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.db import models
 from app.db.models import ROLE_LECTURER
-from app.repositories import lecturer_repository
+from app.modules.m03_training import lecturer_repository
 from app.repositories.base import Page
 from app.modules.m01_auth import account_service
 from app.services.mappers import lecturer_out

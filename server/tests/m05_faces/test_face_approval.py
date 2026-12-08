@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from app.db import models
-from app.services import antispoof_service, face_service
+from app.modules.m05_faces.services import antispoof_service, face_service
 from tests.conftest import auth_headers, login
 
 

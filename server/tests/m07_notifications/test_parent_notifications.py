@@ -8,7 +8,7 @@ import pytest
 from app.core.config import settings
 from app.core.security import hash_password
 from app.db import models
-from app.services import face_service
+from app.modules.m05_faces.services import face_service
 from app.modules.m07_notifications.services import email_service, parent_notify
 from tests.conftest import auth_headers, login
 

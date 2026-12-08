@@ -21,7 +21,7 @@ from app.core.consent import CONSENT_VERSION  # noqa: E402
 from app.core.media import delete_media  # noqa: E402
 from app.db import models  # noqa: E402
 from app.db.database import SessionLocal  # noqa: E402
-from app.services import face_service  # noqa: E402
+from app.modules.m05_faces.services import face_service  # noqa: E402
 
 CLASS_CODE = "DEMO.SOCKET"
 

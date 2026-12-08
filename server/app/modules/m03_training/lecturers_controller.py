@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.authz import ACADEMIC_MANAGERS
 from app.db import models
 from app.db.models import FACULTY_ROLES, ROLE_ADMIN, ROLE_TRAINING
-from app.services import lecturer_service, schedule_service
+from app.modules.m03_training import lecturer_service, schedule_service
 
 router = APIRouter(prefix="/lecturers", tags=["lecturers"])
 

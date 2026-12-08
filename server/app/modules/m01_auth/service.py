@@ -18,7 +18,8 @@ from app.core.transport import Caller
 from app.db import models
 from app.db.models import ROLE_LECTURER, ROLE_STUDENT, STAFF_ROLES
 from app.modules.m01_auth import repository as user_repository
-from app.repositories import class_repository, lecturer_repository, student_repository
+from app.modules.m03_training import class_repository, lecturer_repository
+from app.modules.m04_learners.repositories import student_repository
 from app.modules.m02_catalog.repositories import staff_repository
 from app.modules.m09_audit.services import audit
 from app.modules.m07_notifications.services import email_service

@@ -3,7 +3,7 @@ from datetime import date
 
 from app.core.config import settings
 from app.db import models
-from app.services import face_service
+from app.modules.m05_faces.services import face_service
 from tests.conftest import auth_headers, login
 
 

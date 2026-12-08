@@ -3,18 +3,24 @@ du lieu giua cac endpoint tra cung mot loai doi tuong)."""
 from app import schemas
 from app.core.config import settings
 from app.db import models
+from app.modules.m03_training import (
+    classes_schemas,
+    lecturers_schemas,
+    models as training_models,
+    schedules_schemas,
+)
 
 
-def lecturer_out(l: models.Lecturer) -> schemas.LecturerOut:
-    return schemas.LecturerOut(
+def lecturer_out(l: training_models.Lecturer) -> lecturers_schemas.LecturerOut:
+    return lecturers_schemas.LecturerOut(
         id=l.id, lecturer_code=l.lecturer_code, full_name=l.user.full_name,
         department=l.department, email=l.user.email,
         faculty_id=l.faculty_id, faculty_name=l.faculty.name if l.faculty else None,
     )
 
 
-def class_out(c: models.Class, student_count: int | None = None) -> schemas.ClassOut:
-    return schemas.ClassOut(
+def class_out(c: training_models.Class, student_count: int | None = None) -> classes_schemas.ClassOut:
+    return classes_schemas.ClassOut(
         id=c.id, class_code=c.class_code, subject_name=c.subject_name,
         lecturer_id=c.lecturer_id, semester=c.semester, faculty_id=c.faculty_id,
         lecturer_name=c.lecturer.user.full_name if c.lecturer else None,
@@ -31,12 +37,12 @@ def staff_out(st: models.Staff) -> schemas.StaffOut:
     )
 
 
-def room_label(schedule: models.Schedule) -> str:
+def room_label(schedule: training_models.Schedule) -> str:
     """Ten phong de hien thi: uu tien danh muc phong, con lai lay ten phong tu nhap cua lich."""
     return schedule.classroom.name if schedule.classroom is not None else (schedule.room or "")
 
 
-def room_code(schedule: models.Schedule) -> str:
+def room_code(schedule: training_models.Schedule) -> str:
     """Ma phong cho truong `room` cua API (giu nhu truoc khi chuan hoa): ten tu nhap, hoac ma
     phong trong danh muc - CSDL khong con luu ban sao ma phong trong schedules.room."""
     if schedule.room:
@@ -44,8 +50,8 @@ def room_code(schedule: models.Schedule) -> str:
     return schedule.classroom.code if schedule.classroom is not None else ""
 
 
-def schedule_out(s: models.Schedule) -> schemas.ScheduleOut:
-    return schemas.ScheduleOut(
+def schedule_out(s: training_models.Schedule) -> schedules_schemas.ScheduleOut:
+    return schedules_schemas.ScheduleOut(
         id=s.id, class_id=s.class_id, weekday=s.weekday,
         start_time=s.start_time, end_time=s.end_time,
         room=room_code(s), room_id=s.room_id,

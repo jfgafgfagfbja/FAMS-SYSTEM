@@ -8,7 +8,7 @@ import numpy as np
 from app.core import media
 from app.core.config import settings
 from app.db import models
-from app.services import antispoof_service, face_service
+from app.modules.m05_faces.services import antispoof_service, face_service
 from tests.conftest import consent_body, auth_headers, login
 
 

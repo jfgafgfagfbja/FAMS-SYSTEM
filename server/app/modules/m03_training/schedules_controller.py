@@ -7,7 +7,7 @@ from app import schemas
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.db import models
 from app.db.models import FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_TRAINING
-from app.services import schedule_service
+from app.modules.m03_training import schedule_service
 
 router = APIRouter(prefix="/schedules", tags=["schedules"])
 

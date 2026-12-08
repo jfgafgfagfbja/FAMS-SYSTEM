@@ -10,7 +10,8 @@ from app.core.authz import (ensure_class_manage, ensure_class_view, ensure_enrol
                             filter_classes, validate_faculty_id)
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.db import models
-from app.repositories import class_repository, lecturer_repository, student_repository
+from app.modules.m03_training import class_repository, lecturer_repository
+from app.modules.m04_learners.repositories import student_repository
 from app.repositories.base import Page
 from app.services.mappers import class_out
 from app.modules.m04_learners.services.mappers import student_out

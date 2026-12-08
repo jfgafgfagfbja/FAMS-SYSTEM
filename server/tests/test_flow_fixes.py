@@ -3,7 +3,7 @@ from datetime import date, datetime, time, timedelta
 
 from app.core.config import settings
 from app.db import models
-from app.services import face_service
+from app.modules.m05_faces.services import face_service
 from app.services.session_service import auto_close_expired_sessions
 from tests.conftest import consent_body, auth_headers, login
 
