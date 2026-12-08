@@ -73,6 +73,7 @@ netstat -ano | findstr :9999
 | Hai máy cùng Wi-Fi trường nhưng không thấy nhau | Wi-Fi công cộng thường chặn các máy liên lạc với nhau. Dùng **điểm phát sóng của điện thoại** cho cả hai máy, rồi nhập lại IP mới |
 | IP trên cửa sổ server không dùng được | Máy có nhiều card mạng (VPN, Docker). Tắt VPN rồi khởi động lại server, hoặc dùng địa chỉ *IPv4* của Wi-Fi trong lệnh `ipconfig` |
 | Không có nút *Mở phiên* | Buổi demo cũ đã dùng hoặc quá 2 giờ: chạy lại `chuan_bi_demo.bat`, rồi kéo để tải lại trang chủ |
+| Không nhận ra ai, khung luôn ghi người lạ | Chưa đăng ký khuôn mặt. Trên máy A chạy lại `chuan_bi_demo.bat`; dòng cuối phải ghi *Khuon mat server nhan dien duoc luc nay* từ 1 trở lên. Không cần khởi động lại server hay mở phiên mới |
 | Webcam không lên | Đóng ứng dụng khác đang dùng camera (Zoom, Teams), hoặc dùng **Gửi ảnh từ tệp** |
 | Không mang được máy thứ hai | Chạy cả server và client trên một máy, nhập `127.0.0.1:9999` |
 

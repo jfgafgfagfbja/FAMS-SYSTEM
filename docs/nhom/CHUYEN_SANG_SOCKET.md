@@ -193,5 +193,5 @@ Dùng đúng tên dưới đây để client và server khớp nhau. ✅ = đã 
 | Dừng rồi khởi động lại server khi client đang kết nối | Dùng lại được cổng ngay, client khôi phục đăng nhập |
 | Gói `FAMS_Client.zip` giải nén ở chỗ khác, không có Flutter / Visual Studio | Chạy được |
 
-Chưa thử: quét bằng webcam trên client Windows, client và server ở hai máy khác nhau.
+Đã kết nối, đăng nhập và mở phiên từ client ở máy khác trong cùng mạng. Chưa thử xong: nhận diện bằng webcam trên client Windows.
 Mật khẩu và ảnh đi trên mạng **chưa mã hóa**; chỉ nên chạy trong mạng LAN tin cậy.
