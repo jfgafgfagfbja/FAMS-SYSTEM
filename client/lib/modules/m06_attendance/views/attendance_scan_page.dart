@@ -8,13 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../core/formatters.dart';
-import '../../core/theme.dart';
-import '../../models/models.dart';
-import '../../modules/m05_faces/views/camera_capture.dart';
-import '../../widgets/common.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../../core/formatters.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import '../../m05_faces/views/camera_capture.dart';
+import '../../../widgets/common.dart';
+import '../../../api/api.dart';
 
 const _intervals = [1, 2, 3, 5];
 

@@ -18,7 +18,7 @@ from app.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.db import models
 from app.modules.m03_training import class_repository, schedule_repository
 from app.modules.m04_learners.repositories import student_repository
-from app.repositories import leave_repository, session_repository
+from app.modules.m06_attendance.repositories import leave_repository, session_repository
 from app.modules.m07_notifications.services import user_notify
 from app.services.mappers import room_label
 

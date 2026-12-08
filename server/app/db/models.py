@@ -1,16 +1,9 @@
-from datetime import date, datetime, time
-
-from sqlalchemy import (Date, DateTime, Float, ForeignKey, Index, String, Text, Time,
-                        UniqueConstraint, func)
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.db.database import Base
-
-# MOD-01 (Xac thuc va tai khoan): model + hang so vai tro nam o app/modules/m01_auth/models.py.
-# Import lai o day de code cu (`models.User`, `models.ROLE_ADMIN`...) va Alembic van thay du 22 bang.
-from app.modules.m01_auth.models import (  # noqa: E402,F401
-    ROLE_ADMIN, ROLE_LECTURER, ROLE_STUDENT, ROLE_PARENT, ROLE_TRAINING, ROLE_AFFAIRS, ROLE_FACULTY, ROLE_FACULTY_LEADER, ROLE_BOARD, STAFF_ROLES, FACULTY_ROLES, PasswordReset, RefreshToken, RevokedToken, User)
-from app.modules.m02_catalog.models import (  # noqa: E402,F401
+"""Gom model cua cac mo-dun: `from app.db import models; models.X`, va de Alembic thay du 22 bang."""
+from app.modules.m01_auth.models import (  # noqa: F401
+    FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_BOARD, ROLE_FACULTY, ROLE_FACULTY_LEADER,
+    ROLE_LECTURER, ROLE_PARENT, ROLE_STUDENT, ROLE_TRAINING, STAFF_ROLES, PasswordReset, RefreshToken,
+    RevokedToken, User)
+from app.modules.m02_catalog.models import (  # noqa: F401
     ROLE_BY_UNIT_TYPE,
     UNIT_AFFAIRS,
     UNIT_BOARD,
@@ -21,76 +14,9 @@ from app.modules.m02_catalog.models import (  # noqa: E402,F401
     Staff,
     Unit,
 )
-from app.modules.m03_training.models import Class, Enrollment, Lecturer, Schedule  # noqa: E402,F401
-from app.modules.m04_learners.models import Parent, ParentStudent, Student  # noqa: E402,F401
-from app.modules.m05_faces.models import FaceEmbedding  # noqa: E402,F401
-from app.modules.m07_notifications.models import Notification  # noqa: E402,F401
-from app.modules.m09_audit.models import AuditLog, AttendanceAudit  # noqa: E402,F401
-
-
-class AttendanceSession(Base):
-    __tablename__ = "attendance_sessions"
-    # Moi lich hoc chi co toi da 1 phien diem danh trong 1 ngay - chan mo trung
-    # o tang DB (open_session cung kiem tra truoc de tra 400 de hieu).
-    __table_args__ = (UniqueConstraint("schedule_id", "session_date"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    schedule_id: Mapped[int] = mapped_column(ForeignKey("schedules.id"))
-    session_date: Mapped[date] = mapped_column(Date)
-    opened_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    status: Mapped[str] = mapped_column(String(10), default="open")  # open | closed
-
-    schedule: Mapped[Schedule] = relationship()
-    records: Mapped[list["AttendanceRecord"]] = relationship(back_populates="session")
-
-
-class AttendanceRecord(Base):
-    __tablename__ = "attendance_records"
-    __table_args__ = (UniqueConstraint("session_id", "student_id"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    session_id: Mapped[int] = mapped_column(ForeignKey("attendance_sessions.id"))
-    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
-    checked_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    status: Mapped[str] = mapped_column(String(10))  # present | late | absent | manual | excused
-    confidence: Mapped[float] = mapped_column(Float, default=0.0)
-    evidence_image: Mapped[str] = mapped_column(String(500), default="")
-    # Nguon tao record: camera (GV quet ca lop), selfie (SV tu chup + GPS trinh
-    # duyet), manual (GV xac nhan tay). latitude/longitude/location_accuracy chi
-    # co gia tri khi source="selfie".
-    source: Mapped[str] = mapped_column(String(10), default="camera")
-    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
-    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
-    location_accuracy: Mapped[float | None] = mapped_column(Float, nullable=True)
-    # Khoang cach (m) tu vi tri SV toi dia diem diem danh khi tu diem danh (None neu khong doi chieu).
-    distance_m: Mapped[float | None] = mapped_column(Float, nullable=True)
-
-    session: Mapped[AttendanceSession] = relationship(back_populates="records")
-    student: Mapped[Student] = relationship()
-
-
-class LeaveRequest(Base):
-    """Don xin phep vang cua sinh vien cho mot buoi hoc (lich hoc + ngay).
-
-    Giang vien day lop hoac Lanh dao Khoa duyet / tu choi (bat buoc ly do khong hop le). He thong
-    gui ket qua cho SV; SV xac nhan da nhan (student_ack_at). Don duoc duyet => buoi do ghi
-    "vang co phep" (excused) thay vi "vang" khi dong phien, hoac doi ngay neu da ghi vang.
-    """
-    __tablename__ = "leave_requests"
-    __table_args__ = (UniqueConstraint("student_id", "schedule_id", "absence_date"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), index=True)
-    schedule_id: Mapped[int] = mapped_column(ForeignKey("schedules.id"), index=True)
-    absence_date: Mapped[date] = mapped_column(Date)
-    reason: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(10), default="pending")  # pending | approved | rejected
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    reviewed_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    # Ly do khong hop le khi tu choi (bat buoc), ghi chu tuy chon khi duyet.
-    review_note: Mapped[str] = mapped_column(String(500), default="")
-    student_ack_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-
-    student: Mapped[Student] = relationship()
-    schedule: Mapped[Schedule] = relationship()
-    reviewer: Mapped[User | None] = relationship()
+from app.modules.m03_training.models import Class, Enrollment, Lecturer, Schedule  # noqa: F401
+from app.modules.m04_learners.models import Parent, ParentStudent, Student  # noqa: F401
+from app.modules.m05_faces.models import FaceEmbedding  # noqa: F401
+from app.modules.m06_attendance.models import AttendanceRecord, AttendanceSession, LeaveRequest  # noqa: F401
+from app.modules.m07_notifications.models import Notification  # noqa: F401
+from app.modules.m09_audit.models import AttendanceAudit, AuditLog  # noqa: F401

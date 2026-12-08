@@ -19,7 +19,7 @@ from app.db.models import FACULTY_ROLES, ROLE_STUDENT
 from app.modules.m03_training import class_repository, lecturer_repository
 from app.modules.m04_learners.repositories import student_repository
 from app.modules.m08_reports import report_repository
-from app.repositories import session_repository
+from app.modules.m06_attendance.repositories import session_repository
 from app.modules.m02_catalog.repositories import unit_repository
 from app.modules.m09_audit.services import audit
 from app.modules.m08_reports.attendance_stats import STATUSES, compute_class_attendance_stats

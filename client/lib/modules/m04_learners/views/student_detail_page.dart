@@ -8,7 +8,7 @@ import '../../../core/formatters.dart';
 import '../../../core/roles.dart';
 import '../../../core/theme.dart';
 import '../../../models/models.dart';
-import '../../../widgets/attendance_views.dart';
+import '../../m06_attendance/views/attendance_views.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/pickers.dart';
 import 'students_page.dart';

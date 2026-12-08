@@ -6,8 +6,8 @@ from app.api.deps import DbSession, require_roles
 from app.core.authz import CLASS_VIEWERS
 from app.db import models
 from app.db.models import ROLE_ADMIN, ROLE_LECTURER, ROLE_STUDENT
-from app.services import attendance_service, session_service
-from app.services.attendance_service import EXCUSE_EDITORS
+from app.modules.m06_attendance.services import attendance_service, session_service
+from app.modules.m06_attendance.services.attendance_service import EXCUSE_EDITORS
 
 router = APIRouter(prefix="/sessions", tags=["attendance"])
 

@@ -4,7 +4,7 @@ from datetime import datetime
 
 from app.core.config import settings
 from app.db import models
-from app.services.evidence_cleanup import cleanup_expired_evidence
+from app.modules.m06_attendance.services.evidence_cleanup import cleanup_expired_evidence
 
 
 def test_cleanup_deletes_old_files_and_clears_db_reference(db_session, seed, tmp_path, monkeypatch):

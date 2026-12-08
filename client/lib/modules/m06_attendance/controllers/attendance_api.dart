@@ -1,7 +1,7 @@
 /// MOD-06 Diem danh: phien, ghi nhan, sua ket qua, don xin phep vang.
 library;
 
-import '../core/api_client.dart';
+import '../../../core/api_client.dart';
 
 class SessionsApi {
   const SessionsApi(this._c);

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../modules/m01_auth/controllers/auth_controller.dart';
-import '../../core/formatters.dart';
-import '../../core/roles.dart';
-import '../../models/models.dart';
-import '../../widgets/common.dart';
-import '../../api/api.dart';
+import '../../../core/api_client.dart';
+import '../../m01_auth/controllers/auth_controller.dart';
+import '../../../core/formatters.dart';
+import '../../../core/roles.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common.dart';
+import '../../../api/api.dart';
 
 /// Danh sach phien diem danh trong pham vi xem (GV: lop minh day, Khoa: lop Khoa quan ly).
 class SessionsPage extends StatefulWidget {

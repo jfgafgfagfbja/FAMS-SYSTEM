@@ -13,9 +13,9 @@ from app.db.models import (FACULTY_ROLES, ROLE_ADMIN, ROLE_AFFAIRS, ROLE_LECTURE
 from app.modules.m02_catalog.repositories import location_repository, room_repository
 from app.modules.m03_training import class_repository, class_service, schedule_repository
 from app.modules.m04_learners.repositories import student_repository
-from app.repositories import session_repository
+from app.modules.m06_attendance.repositories import session_repository
 from app.repositories.base import Page
-from app.services.geo_service import Geofence, default_location, resolve_geofence
+from app.modules.m06_attendance.services.geo_service import Geofence, default_location, resolve_geofence
 from app.services.mappers import room_code, room_label, schedule_out
 
 

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/api_client.dart';
 import '../../m01_auth/controllers/auth_controller.dart';
 import '../../../models/models.dart';
-import '../../../widgets/attendance_views.dart';
+import '../../m06_attendance/views/attendance_views.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/pickers.dart';
 import '../../../api/api.dart';

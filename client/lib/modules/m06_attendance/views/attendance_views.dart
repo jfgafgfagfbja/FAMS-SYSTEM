@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api_client.dart';
-import '../core/formatters.dart';
-import '../core/theme.dart';
-import '../models/models.dart';
-import 'common.dart';
+import '../../../core/api_client.dart';
+import '../../../core/formatters.dart';
+import '../../../core/theme.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common.dart';
 import 'evidence_image.dart';
-import '../api/api.dart';
+import '../../../api/api.dart';
 
 /// Sua trang thai 1 ban ghi diem danh kem ly do bat buoc. Tra true neu thanh cong.
 Future<bool> changeRecordStatus(

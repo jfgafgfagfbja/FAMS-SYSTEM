@@ -12,7 +12,7 @@ import '../../../core/roles.dart';
 import '../../../models/models.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/form_dialog.dart';
-import '../../../features/lecturer/sessions_page.dart';
+import '../../m06_attendance/views/sessions_page.dart';
 import 'classes_page.dart';
 import '../../../api/api.dart';
 

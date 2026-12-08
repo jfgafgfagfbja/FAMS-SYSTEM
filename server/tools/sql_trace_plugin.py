@@ -137,7 +137,7 @@ def _wrap_job(module, name: str, key: str):
 
 
 def _install_job_wrappers():
-    from app.services import evidence_cleanup, session_service
+    from app.modules.m06_attendance.services import evidence_cleanup, session_service
     from app.modules.m07_notifications.services import parent_notify
 
     _wrap_job(session_service, "auto_close_expired_sessions", "JOB auto_close_expired_sessions")

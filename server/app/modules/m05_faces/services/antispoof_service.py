@@ -47,7 +47,7 @@ def _load_session() -> ort.InferenceSession | None:
     if not os.path.isfile(settings.ANTISPOOF_MODEL_PATH):
         logger.warning(
             "Khong tim thay model anti-spoofing tai '%s'. Bo qua kiem tra liveness "
-            "(xem huong dan tai model trong app/services/antispoof_service.py).",
+            "(xem huong dan tai model trong app/modules/m05_faces/services/antispoof_service.py).",
             settings.ANTISPOOF_MODEL_PATH,
         )
         return None
