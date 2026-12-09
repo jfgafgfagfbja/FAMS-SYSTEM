@@ -38,7 +38,9 @@ dependencies:
   provider: ^6.1.5+1
   flutter_secure_storage: ^11.2.0
   camera: ^0.12.1
-  camera_windows: ^0.2.6
+  # Ban 0.2.6+5 sua nhe: luu anh chup vao Temp thay vi Pictures (xem third_party/camera_windows).
+  camera_windows:
+    path: third_party/camera_windows
   geolocator: ^14.0.3
   intl: ^0.20.3
   fl_chart: ^1.2.0
